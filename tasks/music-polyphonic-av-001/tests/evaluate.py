@@ -27,7 +27,7 @@ def norm_label(val):
 
 def write_out(reward_path: Path, report_path: Path, reward: int, report: dict):
     reward_path.write_text(f"{reward}\n", encoding="utf-8")
-    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", errors="backslashreplace")
 
 
 def main():

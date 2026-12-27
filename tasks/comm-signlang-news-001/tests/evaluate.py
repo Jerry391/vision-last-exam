@@ -109,8 +109,8 @@ def main() -> int:
     args.reward.parent.mkdir(parents=True, exist_ok=True)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.reward.write_text(f"{report['reward']}\n", encoding="utf-8")
-    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps(report, ensure_ascii=False))
+    args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", errors="backslashreplace")
+    print(json.dumps(report))
     return 0
 
 

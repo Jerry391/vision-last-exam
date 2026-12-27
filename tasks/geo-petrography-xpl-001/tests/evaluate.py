@@ -25,7 +25,7 @@ def fail_result(reason: str, reward_path: Path, report_path: Path) -> None:
     }
     reward_path.write_text("0\n", encoding="utf-8")
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"FAIL: {reason}")
+    print("FAIL: " + reason.encode("utf-8", "backslashreplace").decode("utf-8"))
 
 
 def main() -> int:

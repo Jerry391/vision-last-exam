@@ -84,7 +84,7 @@ def main():
         "per_clip": per_clip,
     }
     Path(args.reward).write_text(f"{reward}\n", encoding="utf-8")
-    Path(args.report).write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    Path(args.report).write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8", errors="backslashreplace")
 
 
 if __name__ == "__main__":

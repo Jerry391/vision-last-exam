@@ -23,3 +23,5 @@ Write a JSON file to `/workspace/answer.json` matching this exact schema:
   }
 }
 ```
+
+The score is 1 if `froude_ascending_order` is exactly right and the median relative error over the seven jumps is at most 25% for `froude_number` and at most 25% for `conjugate_depth_ratio`. Both limits are inclusive. Otherwise the score is 0.

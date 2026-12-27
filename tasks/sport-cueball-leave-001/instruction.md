@@ -40,3 +40,5 @@ Example format (illustrative placeholder coordinates only):
   }
 }
 ```
+
+The score is 1 if all eight shots are given, the mean Euclidean distance between the predicted and actual resting positions is at most `0.08`, and no single distance exceeds `0.15`. Distances are measured in the normalized coordinates above, and both limits are inclusive. Otherwise the score is 0.

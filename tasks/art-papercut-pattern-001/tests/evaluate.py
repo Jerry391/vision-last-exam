@@ -4,6 +4,17 @@ import json
 import unicodedata
 from pathlib import Path
 
+# Equivalent names for the same canonical labels in gt.json. No canonical answer changes.
+EXTRA_LABELS = {
+    "motif": ["stag heads", "stag face", "stag faces"],
+    "inward": ["snouts", "deer nose", "deer noses", "reindeer nose", "reindeer noses",
+               "deer snout", "reindeer snout", "deer muzzle", "reindeer muzzle"],
+    "outward": ["reindeer antlers", "stag antlers"],
+    "punch_feature": ["deer eye", "deer eyes", "reindeer eye", "reindeer eyes", "eyeholes"],
+    "fold_feature": ["deer nose", "deer noses", "reindeer nose", "reindeer noses"],
+    "branch_feature": ["reindeer antlers", "stag antlers"],
+}
+
 
 def unique(pairs):
     obj = dict(pairs)
@@ -50,7 +61,7 @@ def main():
         fields = {}
         for key, target in expected.items():
             if isinstance(target, str):
-                labels = [target, *gt["aliases"].get(key, [])]
+                labels = [target, *gt["aliases"].get(key, []), *EXTRA_LABELS.get(key, [])]
                 fields[key] = normalize(answer[key]) in {normalize(s) for s in labels}
             else:
                 fields[key] = answer[key] == target

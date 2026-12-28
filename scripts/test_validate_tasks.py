@@ -444,6 +444,28 @@ class ValidateTasksTests(unittest.TestCase):
             self.assertEqual(pts["alice"], 0.75)
             self.assertEqual(pts["bob"], 0.75)
 
+    def test_answer_keywords_are_found_in_folders_and_plurals(self) -> None:
+        import stage_large_assets as sla
+
+        cases = {
+            "gt/001.png": True, "ground_truth/a.png": True, "answers.png": True, "set1/solutions.png": True,
+            "clip_gt.png": True, "clips/001.png": False, "length.png": False, "weight/a.png": False,
+        }
+        for rel, flagged in cases.items():
+            with self.subTest(rel=rel), tempfile.TemporaryDirectory() as td:
+                task = populate_valid_task(Path(td))
+                assets = task / "environment" / "assets"
+                (assets / "sample.png").unlink()
+                (assets / rel).parent.mkdir(parents=True, exist_ok=True)
+                (assets / rel).write_bytes(make_png())
+                errors, _ = vt.validate_task(task, frozen_tasks={}, source_idx={}, bigram_idx={}, check_media=True)
+                self.assertEqual(any("answer/gt keyword" in e for e in errors), flagged, errors)
+                if flagged:
+                    with self.assertRaisesRegex(ValueError, "answer/gt keyword"):
+                        sla.collect_media_files(assets)
+                else:
+                    self.assertEqual([f[0] for f in sla.collect_media_files(assets)], [rel])
+
     def test_new_task_rejects_placeholder_source_and_prompt_gt_leak(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             t = populate_valid_task(Path(td))

@@ -122,7 +122,7 @@ LEAK_PATTERNS = re.compile(
     r"(https?://|youtube\.com|youtu\.be|bilibili\.com|zenodo\.org|\bBV1[0-9A-Za-z]{9}\b)",
     re.IGNORECASE,
 )
-SUSPICIOUS_ASSET_NAME_RE = re.compile(r"(^|[_-])(gt|ground[_-]?truth|answer|solution)([_.-]|$)", re.IGNORECASE)
+SUSPICIOUS_ASSET_PATH_RE = re.compile(r"(^|[/_-])(gt|ground[_-]?truths?|answers?|solutions?)([/_.-]|$)", re.IGNORECASE)
 
 
 def git_lines(args: list[str]) -> list[str]:
@@ -338,8 +338,9 @@ def check_media_and_size(
         )
 
     for af in asset_files:
-        if SUSPICIOUS_ASSET_NAME_RE.search(af.name):
-            msg = f"{af.relative_to(task_dir)}: filename contains answer/gt keyword; confirm no ground-truth leak"
+        # The solver sees the whole path under /workspace, so check folder names too.
+        if SUSPICIOUS_ASSET_PATH_RE.search(af.relative_to(assets_dir).as_posix()):
+            msg = f"{af.relative_to(task_dir)}: path contains answer/gt keyword; confirm no ground-truth leak"
             if is_frozen_v01:
                 warnings.append(msg)
             else:

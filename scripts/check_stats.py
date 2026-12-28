@@ -111,9 +111,38 @@ def summarize(subset: dict[str, dict], title: str) -> str:
     return "\n".join(lines)
 
 
+def readme_table_errors(text: str, subset: dict[str, dict]) -> list[str]:
+    """Compare the capability and domain tables in a README with counts from task.toml."""
+
+    def counts(field: str | None = None, value: str | None = None) -> list[str]:
+        mods = collections.Counter(m["modality"] for m in subset.values() if field is None or m[field] == value)
+        return [str(n) for n in (sum(mods.values()), *(mods[mod] for mod in MOD_ORDER))]
+
+    expected = {f"**{cap}**": counts("capability", cap) for cap in CAP_ORDER}
+    for domain, prefix, _ in DOMAIN_ORDER:
+        total, *by_modality = counts("domain", domain)
+        share = f"{100.0 * int(total) / len(subset):.1f}%" if subset else "0.0%"
+        expected[f"`{prefix}`"] = [total, share, *by_modality]
+
+    rows = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in text.splitlines() if line.startswith("|")]
+    errors: list[str] = []
+    for key, want in expected.items():
+        # Capability names lead a row (the Chinese README adds a gloss); domain prefixes fill the second cell.
+        found = [r for r in rows if r[0].startswith(key) or (len(r) > 1 and r[1] == key)]
+        got = [cell.replace("*", "") for cell in found[0][-len(want) :]] if len(found) == 1 else None
+        if got != want:
+            errors.append(f"{key}: expected {' | '.join(want)}, found {' | '.join(got) if got else f'{len(found)} rows'}")
+
+    want = counts()
+    totals = [[cell.replace("*", "") for cell in r] for r in rows if [cell.replace("*", "") for cell in r[-3:]] == want[1:]]
+    if sum(want[0] in r for r in totals) != 2:
+        errors.append(f"total rows: expected {' | '.join(want)} in both tables")
+    return errors
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Compute VLE task distribution statistics.")
-    ap.add_argument("--verify-frozen", action="store_true", help="Assert frozen v0.1 counts match README headers")
+    ap.add_argument("--verify-frozen", action="store_true", help="Assert frozen v0.1 counts match the README tables")
     args = ap.parse_args()
 
     all_tasks = load_tasks()
@@ -135,11 +164,11 @@ def main() -> int:
             print(f"[FAIL] Expected 122 frozen v0.1 tasks, got {len(frozen_subset)}", file=sys.stderr)
             return 1
         for readme in ("README.md", "README_zh.md"):
-            txt = (REPO_ROOT / readme).read_text(encoding="utf-8")
-            for expected_num in ("122", "34", "18", "70", "77", "30", "15"):
-                if expected_num not in txt:
-                    print(f"[FAIL] {readme} missing expected v0.1 count '{expected_num}'", file=sys.stderr)
-                    return 1
+            errors = readme_table_errors((REPO_ROOT / readme).read_text(encoding="utf-8"), frozen_subset)
+            for error in errors:
+                print(f"[FAIL] {readme} {error}", file=sys.stderr)
+            if errors:
+                return 1
         print("\nFrozen v0.1 README counts verified (122 = 34/18/70 capabilities = 77/30/15 modalities).")
 
     return 0

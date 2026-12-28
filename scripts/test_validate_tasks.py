@@ -395,6 +395,36 @@ class ValidateTasksTests(unittest.TestCase):
             errs2, _ = vt.validate_task(t, frozen_tasks={}, source_idx={}, bigram_idx={}, check_media=False)
             self.assertEqual(errs2, [])
 
+    def test_apt_version_pins_are_found_across_continued_lines(self) -> None:
+        cases = {
+            "RUN apt-get install -y ffmpeg=7:5.1": True,
+            "RUN apt-get update \\\n    && apt-get install -y \\\n    curl \\\n    ffmpeg=7:5.1": True,
+            "RUN apt install -y libc6:amd64=2.36-9": True,
+            "RUN apt-get install -y ffmpeg \\\n    && OMP_NUM_THREADS=1 python3 -m pip install numpy==1.26.4": False,
+            "RUN apt-get -o Acquire::Retries=3 install -y ffmpeg": False,
+            "# RUN apt-get install -y ffmpeg=7:5.1": False,
+        }
+        for command, pinned in cases.items():
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as td:
+                task = populate_valid_task(Path(td))
+                dockerfile = task / "environment" / "Dockerfile"
+                dockerfile.write_text(dockerfile.read_text(encoding="utf-8") + command + "\n", encoding="utf-8")
+                errors, _ = vt.validate_task(task, frozen_tasks={}, source_idx={}, bigram_idx={}, check_media=False)
+                self.assertEqual(any("pins apt package version" in e for e in errors), pinned, errors)
+
+    def test_grader_helper_modules_must_be_offline(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            task = populate_valid_task(Path(td))
+            (task / "tests" / "evaluate.py").write_text("import judge\n", encoding="utf-8")
+            helper = task / "tests" / "judge.py"
+            helper.write_text("import json\n", encoding="utf-8")
+            errors, _ = vt.validate_task(task, frozen_tasks={}, source_idx={}, bigram_idx={}, check_media=False)
+            self.assertEqual(errors, [])
+            helper.write_text("import requests\n", encoding="utf-8")
+            errors, _ = vt.validate_task(task, frozen_tasks={}, source_idx={}, bigram_idx={}, check_media=False)
+            self.assertEqual(len(errors), 1, errors)
+            self.assertIn("tests/judge.py imports forbidden network/API module 'requests'", errors[0])
+
     def test_unexpected_directory_reported_once_and_helper_scripts(self) -> None:
         # 1. Unexpected top-level dir with multiple files emits exactly 1 directory error
         with tempfile.TemporaryDirectory() as td:

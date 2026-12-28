@@ -45,6 +45,10 @@ PLACEHOLDER_SOURCE_TOKENS = {
 TASK_ID_RE = re.compile(r"^([a-z]+)-[a-z0-9-]+-\d{3}$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 RES_RE = re.compile(r"^(\d+)x(\d+)$")
+# A pinned package is its own word (ffmpeg=7:5.1). Stop at the next shell command, and skip options such as -o Key=3.
+APT_PIN_RE = re.compile(
+    r"""\bapt(?:-get)?\s+install\b[^\n;&|]*?\s["']?[a-z0-9][a-z0-9+.-]*(?::[a-z0-9]+)?=[0-9]""", re.IGNORECASE
+)
 
 DOMAIN_BY_PREFIX = {
     "phys": "D01 Physical Sciences",
@@ -475,6 +479,27 @@ def check_near_static_video(
         )
 
 
+def check_offline_imports(path: Path, rel: str, errors: list[str]) -> None:
+    """Reject network and LLM modules imported by a grader file."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"), filename=str(path))
+    except SyntaxError as exc:
+        errors.append(f"{rel} Python syntax error: {exc}")
+        return
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
+            modules = [node.module]
+        else:
+            continue
+        for module in modules:
+            if module.split(".")[0] in FORBIDDEN_EVAL_IMPORTS:
+                errors.append(
+                    f"{rel} imports forbidden network/API module '{module}' (grader must be 100% offline deterministic)"
+                )
+
+
 def check_code_and_scripts(task_dir: Path, is_frozen_v01: bool, errors: list[str]) -> bool:
     """Validate Dockerfile, solve.sh, test.sh, and evaluate.py. Returns dockerfile_fetches_hf."""
     dockerfile_fetches_hf = False
@@ -492,11 +517,13 @@ def check_code_and_scripts(task_dir: Path, is_frozen_v01: bool, errors: list[str
         )
         dockerfile_fetches_hf = bool(hf_url_re.search(active_df)) and ("sha256sum" in active_df)
 
-        if re.search(r"^\s*FROM\s+--platform=", df_text, re.IGNORECASE | re.MULTILINE):
+        # Join continued lines so a package list spread over several lines is read as one command.
+        joined_df = re.sub(r"\\[ \t]*\n", " ", active_df)
+        if re.search(r"^\s*FROM\s+--platform=", joined_df, re.IGNORECASE | re.MULTILINE):
             errors.append(
                 "environment/Dockerfile pins 'FROM --platform=...'; keep multi-arch portable for x86_64 and arm64"
             )
-        if re.search(r"apt(-get)?\s+install\b[^\n]*\b[a-z0-9_+.-]+=[0-9]", df_text, re.IGNORECASE):
+        if APT_PIN_RE.search(joined_df):
             errors.append(
                 "environment/Dockerfile pins apt package version (pkg=version), which breaks when Debian repos rotate"
             )
@@ -528,27 +555,11 @@ def check_code_and_scripts(task_dir: Path, is_frozen_v01: bool, errors: list[str
 
     eval_py = task_dir / "tests" / "evaluate.py"
     if eval_py.is_file():
-        ev_text = eval_py.read_text(encoding="utf-8", errors="replace")
-        if "reward.json" in ev_text:
+        if "reward.json" in eval_py.read_text(encoding="utf-8", errors="replace"):
             errors.append("tests/evaluate.py must not write reward.json (Harbor overrides reward.txt if present)")
-        try:
-            tree = ast.parse(ev_text, filename=str(eval_py))
-            for node in ast.walk(tree):
-                if isinstance(node, ast.Import):
-                    for alias in node.names:
-                        root_mod = alias.name.split(".")[0]
-                        if root_mod in FORBIDDEN_EVAL_IMPORTS:
-                            errors.append(
-                                f"tests/evaluate.py imports forbidden network/API module '{alias.name}' (grader must be 100% offline deterministic)"
-                            )
-                elif isinstance(node, ast.ImportFrom) and node.module:
-                    root_mod = node.module.split(".")[0]
-                    if root_mod in FORBIDDEN_EVAL_IMPORTS:
-                        errors.append(
-                            f"tests/evaluate.py imports forbidden network/API module '{node.module}' (grader must be 100% offline deterministic)"
-                        )
-        except SyntaxError as exc:
-            errors.append(f"tests/evaluate.py Python syntax error: {exc}")
+    # evaluate.py can import any module next to it, so hold helpers to the same offline rule.
+    for grader in sorted((task_dir / "tests").rglob("*.py")):
+        check_offline_imports(grader, grader.relative_to(task_dir).as_posix(), errors)
 
     return dockerfile_fetches_hf
 

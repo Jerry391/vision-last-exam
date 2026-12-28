@@ -1,0 +1,302 @@
+{
+ "references": {
+  "T01": {
+   "image": "fcn_mix_weight/dr_224/00093-0147-01_PART_1_OF_1_CHAL10_SF_212990BC.jpg",
+   "product": "00093-0147"
+  },
+  "T02": {
+   "image": "fcn_mix_weight/dr_224/00093-5140-56_PART_1_OF_1_CHAL10_SF_1B2D0DF8.jpg",
+   "product": "00093-5140"
+  },
+  "T03": {
+   "image": "fcn_mix_weight/dr_224/00093-0983-01_PART_1_OF_1_CHAL10_SF_7A29BD5D.jpg",
+   "product": "00093-0983"
+  },
+  "T04": {
+   "image": "fcn_mix_weight/dr_224/00093-7167-98_PART_1_OF_1_CHAL10_SF_6129B0CD.jpg",
+   "product": "00093-7167"
+  },
+  "T05": {
+   "image": "fcn_mix_weight/dr_224/00093-7240-06_PART_1_OF_1_CHAL10_SF_7F293FE9.jpg",
+   "product": "00093-7240"
+  },
+  "T06": {
+   "image": "fcn_mix_weight/dr_224/00093-7236-56_PART_1_OF_1_CHAL10_SF_422B2109.jpg",
+   "product": "00093-7236"
+  },
+  "T07": {
+   "image": "fcn_mix_weight/dr_224/00093-7121-98_PART_1_OF_1_CHAL10_SF_5D2BAE9D.jpg",
+   "product": "00093-7121"
+  },
+  "T08": {
+   "image": "fcn_mix_weight/dr_224/00093-7116-98_PART_1_OF_1_CHAL10_SF_6F2BB79D.jpg",
+   "product": "00093-7116"
+  },
+  "T09": {
+   "image": "fcn_mix_weight/dr_224/00093-7243-06_PART_1_OF_1_CHAL10_SF_7B293DD9.jpg",
+   "product": "00093-7243"
+  },
+  "T10": {
+   "image": "fcn_mix_weight/dr_224/00093-0220-56_PART_1_OF_1_CHAL10_SF_37299BCC.jpg",
+   "product": "00093-0220"
+  },
+  "T11": {
+   "image": "fcn_mix_weight/dr_224/00093-0233-56_PART_1_OF_1_CHAL10_SF_1E2B0F08.jpg",
+   "product": "00093-0233"
+  },
+  "T12": {
+   "image": "fcn_mix_weight/dr_224/00093-7304-65_PART_1_OF_1_CHAL10_SF_712F3889.jpg",
+   "product": "00093-7304"
+  },
+  "T13": {
+   "image": "fcn_mix_weight/dr_224/00093-1177-01_PART_1_OF_1_CHAL10_SF_4F2B27C9.jpg",
+   "product": "00093-1177"
+  },
+  "T14": {
+   "image": "fcn_mix_weight/dr_224/00093-0174-56_PART_1_OF_1_CHAL10_SF_96294B5A.jpg",
+   "product": "00093-0174"
+  },
+  "T15": {
+   "image": "fcn_mix_weight/dr_224/00093-7168-98_PART_1_OF_1_CHAL10_SF_4229A13D.jpg",
+   "product": "00093-7168"
+  },
+  "T16": {
+   "image": "fcn_mix_weight/dr_224/00093-7241-06_PART_1_OF_1_CHAL10_SF_8B2945BA.jpg",
+   "product": "00093-7241"
+  },
+  "T17": {
+   "image": "fcn_mix_weight/dr_224/00093-7202-98_PART_1_OF_1_CHAL10_SF_6323B1ED.jpg",
+   "product": "00093-7202"
+  },
+  "T18": {
+   "image": "fcn_mix_weight/dr_224/00093-0688-01_PART_1_OF_1_CHAL10_SF_3229995C.jpg",
+   "product": "00093-0688"
+  },
+  "T19": {
+   "image": "fcn_mix_weight/dr_224/00093-1041-01_PART_1_OF_1_CHAL10_SF_C429E27F.jpg",
+   "product": "00093-1041"
+  },
+  "T20": {
+   "image": "fcn_mix_weight/dr_224/00093-0083-98_PART_1_OF_1_CHAL10_SF_3B299DDC.jpg",
+   "product": "00093-0083"
+  },
+  "T21": {
+   "image": "fcn_mix_weight/dr_224/00093-5141-56_PART_1_OF_1_CHAL10_SF_172D0B88.jpg",
+   "product": "00093-5141"
+  },
+  "T22": {
+   "image": "fcn_mix_weight/dr_224/00093-7208-56_PART_1_OF_1_CHAL10_SF_E42FF25F.jpg",
+   "product": "00093-7208"
+  },
+  "T23": {
+   "image": "fcn_mix_weight/dr_224/00093-0221-06_PART_1_OF_1_CHAL10_SF_9F294FDA.jpg",
+   "product": "00093-0221"
+  },
+  "T24": {
+   "image": "fcn_mix_weight/dr_224/00093-0314-01_PART_1_OF_1_CHAL10_SF_222B1118.jpg",
+   "product": "00093-0314"
+  },
+  "T25": {
+   "image": "fcn_mix_weight/dr_224/00093-7303-65_PART_1_OF_1_CHAL10_SF_752F3A99.jpg",
+   "product": "00093-7303"
+  },
+  "T26": {
+   "image": "fcn_mix_weight/dr_224/00093-7294-01_PART_1_OF_1_CHAL10_SF_812F40CA.jpg",
+   "product": "00093-7294"
+  },
+  "T27": {
+   "image": "fcn_mix_weight/dr_224/00093-7155-98_PART_1_OF_1_CHAL10_SF_4A21A50D.jpg",
+   "product": "00093-7155"
+  },
+  "T28": {
+   "image": "fcn_mix_weight/dr_224/00093-0225-06_PART_1_OF_1_CHAL10_SF_8D2946DA.jpg",
+   "product": "00093-0225"
+  },
+  "T29": {
+   "image": "fcn_mix_weight/dr_224/00093-0173-56_PART_1_OF_1_CHAL10_SF_A429524A.jpg",
+   "product": "00093-0173"
+  },
+  "T30": {
+   "image": "fcn_mix_weight/dr_224/00093-7305-65_PART_1_OF_1_CHAL10_SF_7C2F3E59.jpg",
+   "product": "00093-7305"
+  },
+  "T31": {
+   "image": "fcn_mix_weight/dr_224/00093-7242-06_PART_1_OF_1_CHAL10_SF_76293B69.jpg",
+   "product": "00093-7242"
+  },
+  "T32": {
+   "image": "fcn_mix_weight/dr_224/00093-7224-98_PART_1_OF_1_CHAL10_SF_B5305AF2.jpg",
+   "product": "00093-7224"
+  }
+ },
+ "queries": {
+  "q01": {
+   "image": "fcn_mix_weight/dc_224/2094.jpg",
+   "product": "00093-5141"
+  },
+  "q02": {
+   "image": "fcn_mix_weight/dc_224/2963.jpg",
+   "product": "00093-7305"
+  },
+  "q03": {
+   "image": "fcn_mix_weight/dc_224/3089.jpg",
+   "product": "00093-7236"
+  },
+  "q04": {
+   "image": "fcn_mix_weight/dc_224/3793.jpg",
+   "product": "00093-1177"
+  },
+  "q05": {
+   "image": "fcn_mix_weight/dc_224/960.jpg",
+   "product": "00093-5140"
+  },
+  "q06": {
+   "image": "fcn_mix_weight/dc_224/3444.jpg",
+   "product": "00093-7236"
+  },
+  "q07": {
+   "image": "fcn_mix_weight/dc_224/25.jpg",
+   "product": "00093-7243"
+  },
+  "q08": {
+   "image": "fcn_mix_weight/dc_224/3703.jpg",
+   "product": "00093-0221"
+  },
+  "q09": {
+   "image": "fcn_mix_weight/dc_224/365.jpg",
+   "product": "00093-0314"
+  },
+  "q10": {
+   "image": "fcn_mix_weight/dc_224/2731.jpg",
+   "product": "00093-1041"
+  },
+  "q11": {
+   "image": "fcn_mix_weight/dc_224/4352.jpg",
+   "product": "00093-7242"
+  },
+  "q12": {
+   "image": "fcn_mix_weight/dc_224/1825.jpg",
+   "product": "00093-7294"
+  },
+  "q13": {
+   "image": "fcn_mix_weight/dc_224/1159.jpg",
+   "product": "00093-7304"
+  },
+  "q14": {
+   "image": "fcn_mix_weight/dc_224/989.jpg",
+   "product": "00093-0147"
+  },
+  "q15": {
+   "image": "fcn_mix_weight/dc_224/2083.jpg",
+   "product": "00093-7208"
+  },
+  "q16": {
+   "image": "fcn_mix_weight/dc_224/3613.jpg",
+   "product": "00093-1041"
+  },
+  "q17": {
+   "image": "fcn_mix_weight/dc_224/3371.jpg",
+   "product": "00093-0233"
+  },
+  "q18": {
+   "image": "fcn_mix_weight/dc_224/4385.jpg",
+   "product": "00093-0688"
+  },
+  "q19": {
+   "image": "fcn_mix_weight/dc_224/2700.jpg",
+   "product": "00093-0083"
+  },
+  "q20": {
+   "image": "fcn_mix_weight/dc_224/4771.jpg",
+   "product": "00093-0147"
+  },
+  "q21": {
+   "image": "fcn_mix_weight/dc_224/2396.jpg",
+   "product": "00093-7304"
+  },
+  "q22": {
+   "image": "fcn_mix_weight/dc_224/1149.jpg",
+   "product": "00093-7168"
+  },
+  "q23": {
+   "image": "fcn_mix_weight/dc_224/4252.jpg",
+   "product": "00093-0314"
+  },
+  "q24": {
+   "image": "fcn_mix_weight/dc_224/4622.jpg",
+   "product": "00093-7168"
+  },
+  "q25": {
+   "image": "fcn_mix_weight/dc_224/453.jpg",
+   "product": "00093-0083"
+  },
+  "q26": {
+   "image": "fcn_mix_weight/dc_224/4761.jpg",
+   "product": "00093-7224"
+  },
+  "q27": {
+   "image": "fcn_mix_weight/dc_224/2262.jpg",
+   "product": "00093-7243"
+  },
+  "q28": {
+   "image": "fcn_mix_weight/dc_224/4262.jpg",
+   "product": "00093-0233"
+  },
+  "q29": {
+   "image": "fcn_mix_weight/dc_224/3291.jpg",
+   "product": "00093-0173"
+  },
+  "q30": {
+   "image": "fcn_mix_weight/dc_224/40.jpg",
+   "product": "00093-7121"
+  },
+  "q31": {
+   "image": "fcn_mix_weight/dc_224/1556.jpg",
+   "product": "00093-0221"
+  },
+  "q32": {
+   "image": "fcn_mix_weight/dc_224/4619.jpg",
+   "product": "00093-7303"
+  },
+  "q33": {
+   "image": "fcn_mix_weight/dc_224/2350.jpg",
+   "product": "00093-7305"
+  },
+  "q34": {
+   "image": "fcn_mix_weight/dc_224/4599.jpg",
+   "product": "00093-5140"
+  },
+  "q35": {
+   "image": "fcn_mix_weight/dc_224/4175.jpg",
+   "product": "00093-0174"
+  },
+  "q36": {
+   "image": "fcn_mix_weight/dc_224/4484.jpg",
+   "product": "00093-0220"
+  },
+  "q37": {
+   "image": "fcn_mix_weight/dc_224/1099.jpg",
+   "product": "00093-7242"
+  },
+  "q38": {
+   "image": "fcn_mix_weight/dc_224/38.jpg",
+   "product": "00093-7208"
+  },
+  "q39": {
+   "image": "fcn_mix_weight/dc_224/825.jpg",
+   "product": "00093-5140"
+  },
+  "q40": {
+   "image": "fcn_mix_weight/dc_224/959.jpg",
+   "product": "00093-0174"
+  },
+  "q41": {
+   "image": "fcn_mix_weight/dc_224/378.jpg",
+   "product": "00093-7116"
+  },
+  "q42": {
+   "image": "fcn_mix_weight/dc_224/3034.jpg",
+   "product": "00093-0220"
+  }
+ }
+}

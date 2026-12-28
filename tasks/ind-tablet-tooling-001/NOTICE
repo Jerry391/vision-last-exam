@@ -1,0 +1,12 @@
+Images: 32 reference photographs and 42 consumer-quality photographs of tablets.
+Source: U.S. National Library of Medicine, Computational Photography Project for Pill Identification (C3PI):
+RxIMAGE / Pillbox reference images and the Pill Image Recognition Challenge images.
+https://catalog.data.gov/dataset/computational-photography-project-for-pill-identification-c3pi-82201
+Copy used: ePillID benchmark, release ePillID_data_v1.0, https://github.com/usuyama/ePillID-benchmark (repository license: MIT).
+Please also cite: N. Usuyama et al., "ePillID Dataset: A Low-Shot Fine-Grained Benchmark for Pill Identification", CVPR Workshops 2020.
+License: data.gov lists the C3PI data under the Open Database License (ODbL), http://opendefinition.org/licenses/odc-odbl/
+and states that images and metadata are for research and development purposes only.
+Changes: 74 images were selected, reduced to one channel (the brightest of red, green and blue at each pixel), renamed and saved as PNG.
+Courtesy of the U.S. National Library of Medicine. NLM does not endorse this task.
+
+The images serve a benchmark on visual matching. They must not be used to identify medicines.

@@ -18,3 +18,5 @@ Example format:
   "text": "VOYAGER"
 }
 ```
+
+The score is 1 for an exact match after converting to uppercase and removing whitespace, and 0 otherwise. Punctuation counts.

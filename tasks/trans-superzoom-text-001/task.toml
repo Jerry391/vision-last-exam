@@ -23,7 +23,7 @@ audio_removed = true
 video_resolution = "1920x1080"
 video_fps = 30
 video_duration_sec = 9.03
-reward_rule = "binary pass/fail {0, 1}: 1 iff normalized uppercase text (punctuation/whitespace removed) exactly matches ground truth (continuous 1-CER logged in report.json)"
+reward_rule = "binary pass/fail {0, 1}: 1 iff normalized uppercase text (whitespace removed, punctuation counts) exactly matches ground truth (continuous 1-CER logged in report.json)"
 
 [agent]
 timeout_sec = 7200

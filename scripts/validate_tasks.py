@@ -111,13 +111,18 @@ ALLOWED_TOP_FILES = {"task.toml", "instruction.md", "NOTICE"}
 # Harbor 1.4 + Terminal-Bench-Science standard directories (authoring/ holds provenance & evidence)
 ALLOWED_TOP_DIRS = {"environment", "solution", "tests", "authoring"}
 ARCHIVE_SUFFIXES = (".zip", ".tar", ".tar.gz", ".tgz", ".7z", ".rar")
-VIDEO_SUFFIXES = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
-AUDIO_SUFFIXES = {".wav", ".flac", ".mp3", ".ogg", ".m4a"}
-IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp"}
+VIDEO_SUFFIXES = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
+AUDIO_SUFFIXES = {".wav", ".flac", ".mp3", ".ogg", ".m4a", ".aac"}
+IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".webp", ".bmp"}
 
 MAX_NEW_TASK_GIT_ASSET_BYTES = 30 * 1024 * 1024  # 30 MiB cap for Git-committed assets
 HF_ORG_PREFIX = "huggingface.co/datasets/vision-last-exam/"
 
+# XMP packets always carry these schema URIs. Drop only the URIs, so a real link in the same packet is still found.
+XMP_SCHEMA_RE = re.compile(
+    r"""xmlns(?::[\w.-]+)?\s*=\s*(?:"[^"]*"|'[^']*')|https?://(?:ns\.adobe\.com|www\.w3\.org|purl\.org/dc)/[^\s"'<>]*""",
+    re.IGNORECASE,
+)
 LEAK_PATTERNS = re.compile(
     r"(https?://|youtube\.com|youtu\.be|bilibili\.com|zenodo\.org|\bBV1[0-9A-Za-z]{9}\b)",
     re.IGNORECASE,
@@ -260,8 +265,8 @@ def scan_image_file(
     for tk, tv in extracted_tags.items():
         if "gps" in tk.lower() and tv:
             errors.append(f"{rel}: GPS metadata present in {tk}")
-        m = LEAK_PATTERNS.search(tv)
-        if m and "ns.adobe.com" not in tv and "www.w3.org" not in tv and "purl.org" not in tv:
+        m = LEAK_PATTERNS.search(XMP_SCHEMA_RE.sub(" ", tv))
+        if m:
             errors.append(f"{rel}: potential provenance URL/ID leak in image metadata {tk} ({m.group(0)!r})")
         if source_id and len(source_id) >= 6 and source_id.lower() not in {"synthetic", "original"}:
             if source_id in tv:

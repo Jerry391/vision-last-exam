@@ -150,6 +150,27 @@ class ValidateTasksTests(unittest.TestCase):
             self.assertIn("urllib", joined)
             self.assertIn("https://", joined)
 
+    def test_xmp_schema_uris_do_not_hide_a_source_link(self) -> None:
+        packet = (
+            '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+            '<rdf:Description xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">'
+            "<dc:source>{}</dc:source></rdf:Description></rdf:RDF></x:xmpmeta>"
+        )
+        for source, leaked in (("lab camera", False), ("https://www.youtube.com/watch?v=abc", True), ("BV1WS4y1N7bH", True)):
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as td:
+                image = Path(td) / "sample.png"
+                image.write_bytes(make_png(packet.format(source)))
+                errors: list[str] = []
+                vt.scan_image_file(image, task_dir=Path(td), source_id="", errors=errors)
+                self.assertEqual(any("potential provenance" in e for e in errors), leaked, errors)
+
+    def test_media_suffixes_cover_the_prescreen_lists(self) -> None:
+        import prescreen_media as pm
+
+        self.assertLessEqual(pm.VIDEO_SUFFIXES, vt.VIDEO_SUFFIXES)
+        self.assertLessEqual(pm.AUDIO_SUFFIXES, vt.AUDIO_SUFFIXES)
+        self.assertLessEqual(pm.IMAGE_SUFFIXES, vt.IMAGE_SUFFIXES)
+
     def test_duplicate_source_emits_warning_not_error(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             t = populate_valid_task(Path(td), source_id="BV1WS4y1N7bH")

@@ -13,6 +13,7 @@ and `sha256sum -c` verification.
 from __future__ import annotations
 
 import argparse
+import glob
 import hashlib
 import re
 import sys
@@ -81,8 +82,9 @@ def render_dockerfile_snippet(
     for rel, _, _, _ in files:
         enc_rel = quote(rel, safe="/")
         cmds.append(f'curl -fsSL "{base_url}/{enc_rel}" -o "/workspace/{rel}"')
-    checksum_entries = "\\n".join(f"{digest}  /workspace/{rel}" for rel, _, _, digest in files)
-    cmds.append(f'printf "{checksum_entries}\\n" | sha256sum -c -')
+    # Pass each entry as an argument: inside the printf format, a % in a file name would be a directive.
+    checksum_entries = " ".join(f'"{digest}  /workspace/{rel}"' for rel, _, _, digest in files)
+    cmds.append(f"printf '%s\\n' {checksum_entries} | sha256sum -c -")
     lines.append("RUN " + " \\\n    && ".join(cmds))
     lines.append(BLOCK_END)
     return "\n".join(lines)
@@ -141,7 +143,8 @@ def upload_via_hf_pr(task_id: str, media_dir: Path, rel_paths: list[str]) -> tup
         repo_type="dataset",
         folder_path=str(media_dir),
         path_in_repo=f"tasks/{task_id}",
-        allow_patterns=rel_paths,
+        # allow_patterns are fnmatch globs, so "clip[1].mp4" would match nothing and be left out.
+        allow_patterns=[glob.escape(rel) for rel in rel_paths],
         commit_message=f"Add media assets for {task_id}",
         create_pr=True,
     )

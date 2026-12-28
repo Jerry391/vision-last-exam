@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import struct
 import subprocess
@@ -475,6 +476,33 @@ class ValidateTasksTests(unittest.TestCase):
             )
             self.assertFalse(any("cannot be a placeholder" in e for e in errs_f))
             self.assertFalse(any("literally matches ground-truth labels" in e for e in errs_f))
+
+    def test_staged_file_names_survive_shell_and_glob_characters(self) -> None:
+        import stage_large_assets as sla
+
+        with tempfile.TemporaryDirectory() as td:
+            media = Path(td) / "workspace"
+            media.mkdir()
+            for name in ("50%_speed.mp4", "take[1].mp4", "input clip.mp4"):
+                (media / name).write_bytes(name.encode())
+            files = sla.collect_media_files(media)
+
+            # Run the generated checksum command against the real files.
+            snippet = sla.render_dockerfile_snippet("phys-demo-001", "a" * 40, files)
+            command = next(line for line in snippet.splitlines() if "sha256sum -c -" in line).strip().removeprefix("&& ")
+            result = subprocess.run(
+                ["sh", "-c", command.replace("/workspace/", f"{media}/")], capture_output=True, text=True
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.count(": OK"), len(files))
+
+            api = mock.Mock()
+            api.upload_folder.return_value = mock.Mock(oid="a" * 40, pr_url="", pr_revision="")
+            with mock.patch.dict(sys.modules, {"huggingface_hub": mock.Mock(HfApi=lambda: api)}):
+                sla.upload_via_hf_pr("phys-demo-001", media, [rel for rel, *_ in files])
+            patterns = api.upload_folder.call_args.kwargs["allow_patterns"]
+            for rel, *_ in files:
+                self.assertTrue(any(fnmatch.fnmatch(rel, pattern) for pattern in patterns), rel)
 
     def test_near_static_video_emits_warning(self) -> None:
         warns: list[str] = []

@@ -931,7 +931,8 @@ def validate_pr_diff(
     allow_repo_changes: bool,
 ) -> tuple[list[str], list[Path]]:
     errors: list[str] = []
-    diff_lines = git_lines(["diff", "--name-status", f"{pr_base}...HEAD"])
+    # By default Git prints non-ASCII paths as quoted octal, which would not start with tasks/.
+    diff_lines = git_lines(["-c", "core.quotePath=false", "diff", "--name-status", f"{pr_base}...HEAD"])
 
     touched_tasks: set[str] = set()
     frozen_subpaths: dict[str, list[str]] = {}

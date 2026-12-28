@@ -53,7 +53,8 @@ jobs:
               exit 1
             fi
             echo "pr_base=$base" >> "$GITHUB_OUTPUT"
-            TARGETS=$(git diff --name-only "$base...HEAD" \
+            # Keep non-ASCII paths unquoted, otherwise awk does not see the tasks/ prefix.
+            TARGETS=$(git -c core.quotePath=false diff --name-only "$base...HEAD" \
               | awk -F/ '$1=="tasks" && NF>=3 {print $2}' | sort -u | tr '\n' ' ' | sed 's/[[:space:]]*$//')
           elif [ -n "${{ inputs.task_id }}" ]; then
             TARGETS="${{ inputs.task_id }}"

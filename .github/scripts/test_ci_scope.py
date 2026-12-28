@@ -96,6 +96,19 @@ class MergeScopeTests(unittest.TestCase):
         self.assertIn("tests/gt.json", errors)
         self.assertNotIn("README.md", errors)
 
+    def test_non_ascii_paths_stay_inside_their_task(self):
+        note = f"tasks/{TASK}/authoring/提示.md"
+        self.base = self.event_base
+        for paths in ((note,), (note, f"tasks/{TASK}/instruction.md")):
+            with self.subTest(paths=paths):
+                self.git("checkout", "-q", "--detach", self.base)
+                tip = self.commit(*paths)
+                tree = self.git("rev-parse", "HEAD^{tree}")
+                merge = self.git("commit-tree", tree, "-p", self.base, "-p", tip, "-m", "test")
+                self.git("checkout", "-q", "--detach", merge)
+                self.assertEqual(self.detect(head=tip), {"pr_base": self.base, "changed_tasks": TASK})
+                self.assertEqual(self.scope(self.base), [])
+
     def test_mismatched_checkout_or_missing_parent_fails_closed(self):
         self.detect(head=self.event_base, fail=True)
         self.checkout_merge()

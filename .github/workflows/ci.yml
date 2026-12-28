@@ -3,7 +3,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main, Infra-Governance]
+    branches: [main, v0.2, Infra-Governance]
   workflow_dispatch:
     inputs:
       task_id:

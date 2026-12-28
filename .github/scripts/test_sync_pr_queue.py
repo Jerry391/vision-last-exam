@@ -533,6 +533,21 @@ class QueueWorkflowTests(unittest.TestCase):
         self.assertIn("❌ Missing PR evidence", card)
         self.assertIn("PR description", card)
 
+    def test_untouched_repository_template_does_not_count_as_evidence(self):
+        template = (ROOT / ".github/pull_request_template.md").read_text(encoding="utf-8")
+        ticked = template.replace("[ ] New Task", "[x] New Task").replace("**Task ID(s):** ``", f"**Task ID(s):** `{TASK}`")
+        self.assertNotEqual(ticked, template)
+        for name, body in (("untouched", template), ("type and id only", ticked)):
+            with self.subTest(name):
+                m = self.execute(
+                    event="workflow_run",
+                    runs=[ci()],
+                    pr_body=body,
+                    reviewers_toml='auto_assign_categories = ["task-fix", "new-task"]\ndefault = ["rev1", "rev2"]\n',
+                )
+                _, card = self.assert_state(m, "waiting-on-author", assigned=False)
+                self.assertIn("❌ Missing PR evidence", card)
+
     def test_new_task_authoring_link_passes_zero_api_template_gate(self):
         m = self.execute(
             event="workflow_run",

@@ -558,8 +558,9 @@ def missing_new_task_evidence(body: str) -> list[str]:
 
     # Strip boilerplate headings, empty template field bullets, and checklist lines.
     kept_lines: list[str] = []
+    # The template's Type line is a row of checkboxes, so it holds no author text even when ticked.
     boilerplate_re = re.compile(
-        r"^(?:#{1,6}\s+.*|-\s*\[[ xX]?\]\s+.*|-\s*\*\*(?:Type|Task ID\(s\)|Domain\s*/\s*Capability[^*]*|HF Asset PR[^*]*|Solvability Reason|Ground Truth Provenance|Frontier Model[^*]*):?\*\*\s*(?:``|`N/A`|N/A|TBD|TODO|None)?\s*)$",
+        r"^(?:#{1,6}\s+.*|-\s*\[[ xX]?\]\s+.*|-\s*\*\*Type:\*\*\s*\[[ xX]?\].*|-\s*\*\*(?:Type|Task ID\(s\)|Domain\s*/\s*Capability[^*]*|HF Asset PR[^*]*|Solvability Reason|Ground Truth Provenance|Frontier Model[^*]*):?\*\*\s*(?:``|`N/A`|N/A|TBD|TODO|None)?\s*)$",
         re.I,
     )
     for raw_ln in cleaned.splitlines():

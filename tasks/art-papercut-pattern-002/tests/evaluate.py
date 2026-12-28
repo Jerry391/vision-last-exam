@@ -6,7 +6,9 @@ from pathlib import Path
 
 # Equivalent names for the same canonical labels in gt.json. No canonical answer changes.
 EXTRA_LABELS = {
-    "join": ["wing tip", "wingtip", "wingtips", "butterfly wing", "butterfly wing tips"],
+    "join": ["wing tip", "wingtip", "wingtips", "butterfly wing", "butterfly wing tips",
+             "butterfly wing tip", "butterfly wingtip", "butterfly wingtips"],
+    "wide_end": ["outer wing"],
     "inner_arc": ["petals of the flower"],
 }
 

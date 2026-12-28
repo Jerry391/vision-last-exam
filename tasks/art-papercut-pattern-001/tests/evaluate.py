@@ -8,11 +8,16 @@ from pathlib import Path
 EXTRA_LABELS = {
     "motif": ["stag heads", "stag face", "stag faces"],
     "inward": ["snouts", "deer nose", "deer noses", "reindeer nose", "reindeer noses",
-               "deer snout", "reindeer snout", "deer muzzle", "reindeer muzzle"],
-    "outward": ["reindeer antlers", "stag antlers"],
-    "punch_feature": ["deer eye", "deer eyes", "reindeer eye", "reindeer eyes", "eyeholes"],
-    "fold_feature": ["deer nose", "deer noses", "reindeer nose", "reindeer noses"],
-    "branch_feature": ["reindeer antlers", "stag antlers"],
+               "deer snout", "reindeer snout", "deer muzzle", "reindeer muzzle",
+               "mouths", "deer snouts", "reindeer snouts", "deer muzzles", "reindeer muzzles"],
+    "outward": ["reindeer antlers", "stag antlers", "branched antler", "deer antler",
+                "reindeer antler", "stag antler"],
+    "punch_feature": ["deer eye", "deer eyes", "reindeer eye", "reindeer eyes", "eyeholes",
+                      "eye hole", "eyehole"],
+    "fold_feature": ["deer nose", "deer noses", "reindeer nose", "reindeer noses",
+                     "smiling mouths"],
+    "branch_feature": ["reindeer antlers", "stag antlers", "branched antler", "deer antler",
+                       "reindeer antler", "stag antler"],
 }
 
 

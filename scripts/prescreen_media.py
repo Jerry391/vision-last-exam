@@ -148,6 +148,11 @@ def build_contact_sheet(ffmpeg: str, video_path: Path, duration: float, out_path
         return proc.returncode == 0 and out_path.is_file() and out_path.stat().st_size > 0
 
 
+def sheet_name(task_id: str, video_rel: Path) -> str:
+    """Name a sheet after the full asset path, so left/clip.mp4 and right/clip.mp4 do not share one file."""
+    return f"{task_id}__{'__'.join(video_rel.parts)}_3x3.jpg"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("task_dir", type=Path, help="Path to tasks/<task-id>")
@@ -218,8 +223,7 @@ def main() -> int:
         print(f"  - {rel}: {size_mb:.2f} MiB | {res_s} | fps={fps_s} | dur={dur:.2f}s | audio_streams={aud_n} | motion={m_txt}{flag}")
 
         if ffmpeg and not args.no_sheets:
-            sheet_name = f"{task_dir.name}__{vf.stem}_3x3.jpg"
-            out_path = args.out_dir / sheet_name
+            out_path = args.out_dir / sheet_name(task_dir.name, vf.relative_to(assets_dir))
             if build_contact_sheet(ffmpeg, vf, dur, out_path):
                 print(f"    -> 3x3 contact sheet: {out_path}")
             else:

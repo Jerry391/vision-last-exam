@@ -184,6 +184,12 @@ class AiPrescreenTests(unittest.TestCase):
             out = ap.run_blind_probe(bundle, "k", "https://example.invalid/v1", "gpt-4o-mini", {})
             self.assertIn("skipped due to model error", out)
 
+    def test_contact_sheets_of_same_named_videos_do_not_overwrite(self):
+        videos = ("clip.mp4", "clip.mov", "left/clip.mp4", "right/clip.mp4")
+        names = {ap.pm.sheet_name("phys-demo-001", Path(v)) for v in videos}
+        self.assertEqual(len(names), len(videos))
+        self.assertTrue(all("/" not in n and n.startswith("phys-demo-001__") for n in names), names)
+
     def test_select_ai_tier_label_guards_reject_strictly(self):
         fix = [{"code": "shortcut_or_high_random_baseline", "rule_ref": "§4.1", "issue": "x", "how_to_fix": "y"}]
         self.assertEqual(ap.select_ai_tier_label({"provisional_tier": "Strong Accept", "confidence": "high", "actionable_fixes": []}), "ai:strong-accept")

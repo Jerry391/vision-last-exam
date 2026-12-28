@@ -35,7 +35,7 @@ Classify by the **primary bottleneck that defeats human observers**:
 
 ---
 
-## 2. Difficulty Threshold: Beyond Human Limits & Frontier Unsolved
+## 2. Difficulty Threshold: Beyond Human Limits & Frontier Self-Evaluation
 
 ### 2.1 Beyond Human Visual & Reasoning Limits
 

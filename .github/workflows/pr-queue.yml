@@ -5,7 +5,8 @@ name: PR Queue & Reviewer Routing
 # 1. On PR open/update/draft-change (via PR Event Bridge): auto-classifies
 #    category labels and clears stale queue labels/assignees on push or draft.
 # 2. When 'ci' finishes on a PR: sets waiting-on-author vs waiting-on-reviewer
-#    and assigns up to 2 domain reviewers from .github/reviewers.toml once green.
+#    and assigns 1 primary reviewer from .github/reviewers.toml once green, then
+#    a 2nd reviewer after the first approval.
 # 3. On review submission/dismissal (via Review Event Bridge): reconciles live
 #    head, CI, and eligible human approvals before marking ready-to-merge.
 

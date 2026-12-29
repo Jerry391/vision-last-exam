@@ -167,6 +167,55 @@ class VerifierRobustnessTests(unittest.TestCase):
             self.assertTrue(any("[inf_constant]" in f for f in failures), failures)
             self.assertTrue(any("[neg_inf_constant]" in f for f in failures), failures)
 
+    def test_extreme_value_payloads_are_valid_json(self):
+        obj = {"a": 1.5, "ok": True, "b": "s"}
+        surrogate = cvr.build_extreme_value_payload(obj, "surrogate")
+        assert surrogate is not None
+        surrogate.encode("utf-8")  # escaped in the file, unpaired only after parsing
+        self.assertEqual(json.loads(surrogate)["b"], "\ud800")
+        huge = cvr.build_extreme_value_payload(obj, "huge_int")
+        assert huge is not None
+        with self.assertRaises(OverflowError):
+            float(json.loads(huge)["a"])
+        self.assertIsNone(cvr.build_extreme_value_payload({"a": 1}, "surrogate"))
+        self.assertIsNone(cvr.build_extreme_value_payload({"b": "s"}, "huge_int"))
+
+    def test_extreme_value_crashes_are_caught_unless_disabled(self):
+        cases = {
+            "unpaired_surrogate": '(ld / "report.json").write_text(str(data.get("label")), encoding="utf-8")\n',
+            "huge_integer": 'float(data.get("value") if isinstance(data, dict) else 0)\n',
+        }
+        for probe, line in cases.items():
+            with self.subTest(probe=probe), tempfile.TemporaryDirectory() as td:
+                root = _make_task(Path(td) / "task")
+                ws, ld = Path(td) / "ws", Path(td) / "logs"
+                ev = root / "tests" / "evaluate.py"
+                guard = "if isinstance(data, dict):\n    "
+                ev.write_text(ev.read_text(encoding="utf-8").replace("ok = ", guard + line + "ok = ", 1), encoding="utf-8")
+                failures = cvr.run_robustness_checks(root, ws, ld)
+                self.assertEqual(len(failures), 1, failures)
+                self.assertIn(f"[{probe}]", failures[0])
+                self.assertEqual(cvr.run_robustness_checks(root, ws, ld, strict_extreme_values=False), [])
+
+    def test_extreme_value_in_ungraded_field_may_score_one(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_task(
+                Path(td) / "task",
+                oracle_json='{"note": "free text", "value": 42, "nested": {"k": 7}, "label": "ok"}\n',
+            )
+            self.assertEqual(cvr.run_robustness_checks(root, Path(td) / "ws", Path(td) / "logs"), [])
+
+    def test_empty_answer_file_crash_is_caught(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = _make_task(Path(td) / "task")
+            ev = root / "tests" / "evaluate.py"
+            ev.write_text(
+                ev.read_text(encoding="utf-8").replace("try:\n", "assert raw, 'empty'\ntry:\n", 1), encoding="utf-8"
+            )
+            failures = cvr.run_robustness_checks(root, Path(td) / "ws", Path(td) / "logs")
+            self.assertEqual(len(failures), 1, failures)
+            self.assertIn("[empty_file]", failures[0])
+
     def test_skipped_exit_code_for_non_json_or_missing_answer(self):
         with tempfile.TemporaryDirectory() as td:
             root = _make_task(Path(td) / "task", write_answer=False)

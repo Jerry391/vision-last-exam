@@ -145,6 +145,8 @@ class MergeScopeTests(unittest.TestCase):
         self.assertIn("scripts/check_verifier_robustness.py", CI)
         self.assertIn("--strict-duplicate-keys", CI)
         self.assertIn("--no-strict-duplicate-keys", CI)
+        self.assertIn("--strict-duplicate-keys --strict-extreme-values", CI)
+        self.assertIn("--no-strict-duplicate-keys --no-strict-extreme-values", CI)
         self.assertIn('elif [ "$ROB_RC" -eq 3 ]; then', CI)
         self.assertIn('-v "$PWD/tasks/$tid/task.toml:/task.toml:ro"', CI)
 

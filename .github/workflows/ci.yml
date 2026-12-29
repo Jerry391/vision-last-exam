@@ -209,9 +209,9 @@ jobs:
                 echo "=== Running zero-API Verifier Robustness Probes for $tid (frozen=$IS_FROZEN) ==="
                 ROB_FLAGS="--strict-nan"
                 if [ "$IS_FROZEN" = "0" ]; then
-                  ROB_FLAGS="$ROB_FLAGS --strict-duplicate-keys"
+                  ROB_FLAGS="$ROB_FLAGS --strict-duplicate-keys --strict-extreme-values"
                 else
-                  ROB_FLAGS="$ROB_FLAGS --no-strict-duplicate-keys"
+                  ROB_FLAGS="$ROB_FLAGS --no-strict-duplicate-keys --no-strict-extreme-values"
                 fi
                 if IMG_ID=$(docker build -q "tasks/$tid/environment"); then
                   set +e

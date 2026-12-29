@@ -4,13 +4,17 @@
 Runs inside the task's built Docker image (or locally with --workspace/--log-dir)
 after `harbor --agent oracle` passes to catch the most common mechanical verifier
 bugs before human review:
-  1. Malformed / truncated JSON -> must exit 0 and write reward=0 (never crash).
+  1. Empty, malformed / truncated JSON -> must exit 0 and write reward=0 (never crash).
   2. Wrong JSON root type (`null` / opposite container) -> must exit 0 and reward=0.
   3. Non-standard JSON numeric constants (`NaN`, `Infinity`, `-Infinity`) -> must exit 0
      and write reward=0.
   4. Duplicate JSON object keys (top-level and, when present, nested object keys:
      `"k": null, "k": <valid>`) -> must exit 0 and write reward=0
      (enforced for new tasks via --strict-duplicate-keys).
+  5. Valid JSON values that often crash graders: a string holding an unpaired surrogate
+     (`"\\ud800"`, cannot be encoded as UTF-8 in report.json) and an integer too large for
+     `float()` -> must exit 0 and write a 0/1 reward (enforced for new tasks via
+     --strict-extreme-values).
 
 Exit codes:
   0: all applicable probes passed
@@ -187,6 +191,34 @@ def build_constant_payload(oracle_obj: object, constant: str = "NaN") -> str | N
     return None
 
 
+def build_extreme_value_payload(oracle_obj: object, kind: str) -> str | None:
+    """Replace the first string leaf with an unpaired surrogate, or the first number with a 400-digit integer."""
+    types, literal = {
+        "surrogate": (str, '"\\ud800"'),
+        "huge_int": ((int, float), "9" * 400),
+    }[kind]
+    sentinel = "__VLE_EXTREME_SENTINEL__"
+    replaced = False
+
+    def _walk(node: object) -> object:
+        nonlocal replaced
+        if replaced or isinstance(node, bool):
+            return node
+        if isinstance(node, types):
+            replaced = True
+            return sentinel
+        if isinstance(node, dict):
+            return {k: _walk(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [_walk(v) for v in node]
+        return node
+
+    mutated = _walk(oracle_obj)
+    if not replaced:
+        return None
+    return json.dumps(mutated, ensure_ascii=False).replace(f'"{sentinel}"', literal, 1) + "\n"
+
+
 def build_nan_payload(oracle_obj: object) -> str | None:
     """Backward-compatible wrapper producing a `NaN` constant payload."""
     return build_constant_payload(oracle_obj, "NaN")
@@ -213,6 +245,7 @@ def run_robustness_checks_detailed(
     *,
     strict_duplicate_keys: bool = True,
     strict_nan: bool = True,
+    strict_extreme_values: bool = True,
     verifier_timeout: int | None = None,
     oracle_timeout: int | None = None,
 ) -> tuple[str, list[str]]:
@@ -280,6 +313,7 @@ def run_robustness_checks_detailed(
             ]
 
         probes: list[tuple[str, str]] = [
+            ("empty_file", ""),
             ("malformed_json", "{invalid json\n"),
             ("null_root", "null\n"),
             ("wrong_root_type", "[]\n" if isinstance(oracle_obj, dict) else "{}\n"),
@@ -302,16 +336,26 @@ def run_robustness_checks_detailed(
             if nested_dup is not None:
                 probes.append(("nested_duplicate_json_key", nested_dup))
 
+        # These are valid JSON and may sit in an ungraded field, so only a crash is a failure.
+        no_crash_only: set[str] = set()
+        if strict_extreme_values:
+            for pname, kind in (("unpaired_surrogate", "surrogate"), ("huge_integer", "huge_int")):
+                extreme = build_extreme_value_payload(oracle_obj, kind)
+                if extreme is not None:
+                    probes.append((pname, extreme))
+                    no_crash_only.add(pname)
+
         for name, payload in probes:
             answer_path.write_text(payload, encoding="utf-8")
             rc, rew, out = _run_verifier(test_sh, workspace, log_dir, timeout_sec=v_timeout)
-            if rc != 0 or rew != 0.0:
+            allowed, expected = ((0.0, 1.0), "0 or 1") if name in no_crash_only else ((0.0,), "0")
+            if rc != 0 or rew not in allowed:
                 failures.append(
-                    f"[{name}] expected exit=0 and reward=0, got exit={rc}, reward={rew}"
+                    f"[{name}] expected exit=0 and reward={expected}, got exit={rc}, reward={rew}"
                     + (f" ({out.splitlines()[-1]})" if out else "")
                 )
             else:
-                print(f"[robustness] PASS {name} -> exit=0, reward=0")
+                print(f"[robustness] PASS {name} -> exit=0, reward={rew:g}")
     finally:
         _restore_workspace_answer(workspace, original_bytes)
 
@@ -325,6 +369,7 @@ def run_robustness_checks(
     *,
     strict_duplicate_keys: bool = True,
     strict_nan: bool = True,
+    strict_extreme_values: bool = True,
     verifier_timeout: int | None = None,
     oracle_timeout: int | None = None,
 ) -> list[str]:
@@ -335,6 +380,7 @@ def run_robustness_checks(
         log_dir,
         strict_duplicate_keys=strict_duplicate_keys,
         strict_nan=strict_nan,
+        strict_extreme_values=strict_extreme_values,
         verifier_timeout=verifier_timeout,
         oracle_timeout=oracle_timeout,
     )
@@ -360,6 +406,12 @@ def main() -> int:
         default=True,
         help="Enforce NaN/Infinity constant rejection (default: true)",
     )
+    ap.add_argument(
+        "--strict-extreme-values",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="Fail when an unpaired surrogate or an oversized integer crashes the verifier (default: true)",
+    )
     args = ap.parse_args()
 
     status, failures = run_robustness_checks_detailed(
@@ -368,6 +420,7 @@ def main() -> int:
         Path(args.log_dir),
         strict_duplicate_keys=args.strict_duplicate_keys,
         strict_nan=args.strict_nan,
+        strict_extreme_values=args.strict_extreme_values,
         verifier_timeout=args.verifier_timeout,
         oracle_timeout=args.oracle_timeout,
     )

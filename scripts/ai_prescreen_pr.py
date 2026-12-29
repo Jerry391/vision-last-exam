@@ -1027,21 +1027,30 @@ def call_openai_chat(
     return {"content": extract_json_text(str(content)), "usage": usage}
 
 
-HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.DOTALL)
+# GitHub hides `<!-- ... -->`, and hides the rest of the text when a line-leading `<!--` is never closed.
+HTML_COMMENT_RE = re.compile(r"<!--.*?-->|^ {0,3}<!--.*\Z", re.DOTALL | re.MULTILINE)
 UNTRUSTED_CLOSE_TAG_RE = re.compile(r"</\s*untrusted_pr_data\s*>", re.IGNORECASE)
 
 
+def neutralize_untrusted_text(raw: str) -> str:
+    """Neutralize delimiter breakouts and keep everything else, including `<!-- -->`.
+
+    Use this for task files: a grader executes, and the evaluated agent reads, the text
+    between comment markers, so removing it would hide it from the review.
+    """
+    return UNTRUSTED_CLOSE_TAG_RE.sub("[/untrusted_pr_data]", str(raw or ""))
+
+
 def sanitize_untrusted_text(raw: str) -> str:
-    """Strip hidden HTML comments and neutralize delimiter breakouts before LLM review."""
-    cleaned = HTML_COMMENT_RE.sub("", str(raw or ""))
-    return UNTRUSTED_CLOSE_TAG_RE.sub("[/untrusted_pr_data]", cleaned)
+    """Also strip HTML comments. Use this for the PR title and body, where GitHub hides them."""
+    return neutralize_untrusted_text(HTML_COMMENT_RE.sub("", str(raw or "")))
 
 
 def run_blind_probe(bundle: dict, api_key: str, base_url: str, blind_model: str, env: dict[str, str]) -> str:
     if not blind_model or blind_model.strip().lower() in {"skip", "none", "off", "false"}:
         return "(blind probe skipped by configuration)"
     task_id = bundle["task_id"]
-    instr = sanitize_untrusted_text(bundle["file_texts"].get(f"tasks/{task_id}/instruction.md", ""))
+    instr = neutralize_untrusted_text(bundle["file_texts"].get(f"tasks/{task_id}/instruction.md", ""))
     if not instr.strip():
         return "(no instruction.md available)"
     msgs = [
@@ -1091,7 +1100,7 @@ def run_five_pillar_review(
         "## Submitted Task Files",
     ]
     for fn, txt in bundle["file_texts"].items():
-        parts.append(f"### File: `{fn}`\n```\n{sanitize_untrusted_text(txt)}\n```")
+        parts.append(f"### File: `{fn}`\n```\n{neutralize_untrusted_text(txt)}\n```")
     parts.extend([
         "</untrusted_pr_data>",
         "",

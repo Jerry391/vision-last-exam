@@ -28,7 +28,7 @@ gh pr diff <PR_NUMBER> --repo vision-last-exam/vision-last-exam --name-only
 
 Check:
 - **New task (`new-task`):** modifies only one new `tasks/<task-id>/` directory (`1 PR = 1 Task`) and no outer repo files.
-- **Existing task repair (`task-fix`):** modifies only existing `v0.1` task directories in [registry.json](../../../registry.json) (same-class multi-task batching is allowed; mixing new tasks and frozen tasks is not).
+- **Existing task repair (`task-fix`):** modifies only existing task directories: frozen `v0.1` tasks in [registry.json](../../../registry.json) or tasks already merged into `v0.2` (same-class multi-task batching is allowed; mixing in new tasks is not).
 - **Directory whitelist:** uses only `task.toml`, `instruction.md`, optional `NOTICE`, `environment/`, `solution/`, `tests/`, and optional `authoring/`.
 - **Two-reviewer gate:** note whether CI is green on the current head SHA and how many eligible approvals (`k / 2`) exist on that commit.
 

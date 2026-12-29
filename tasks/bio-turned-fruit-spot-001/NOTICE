@@ -1,0 +1,6 @@
+Images: 64 photographs of single fruits, nuts and mushrooms.
+Source: Fruits-360 dataset, original-size branch, version 2026.12.25.0, by Mihai Oltean.
+https://github.com/fruits-360/fruits-360-original-size
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/
+Changes: images were selected, renamed and converted from JPEG to PNG. Pixels are unchanged.
+The photographs in environment/assets/photos stay under CC BY-SA 4.0. The author of the data set does not endorse this task.

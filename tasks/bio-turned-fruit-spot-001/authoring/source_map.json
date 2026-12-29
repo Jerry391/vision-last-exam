@@ -1,0 +1,578 @@
+{
+ "q01": {
+  "recording": "Raspberry 2 / r2",
+  "before_frame": 189,
+  "after_frame": 264,
+  "frames_in_turn": 300,
+  "turn_deg": 90.0,
+  "answer": "c",
+  "implied_turn_deg": {
+   "a": 104.6,
+   "b": 62.7,
+   "c": 90.0,
+   "d": 75.1,
+   "e": 102.8,
+   "f": 76.6
+  },
+  "blind_run_1": "c",
+  "blind_run_2": "c"
+ },
+ "q02": {
+  "recording": "Mushroom champignon 1 / r2",
+  "before_frame": 7,
+  "after_frame": 86,
+  "frames_in_turn": 316,
+  "turn_deg": 90.0,
+  "answer": "e",
+  "implied_turn_deg": {
+   "a": 89.6,
+   "b": 73.5,
+   "c": 66.9,
+   "d": 83.7,
+   "e": 90.0,
+   "f": 100.1
+  },
+  "blind_run_1": "e",
+  "blind_run_2": "a"
+ },
+ "q03": {
+  "recording": "Strawberry 3 / r0",
+  "before_frame": 229,
+  "after_frame": 296,
+  "frames_in_turn": 304,
+  "turn_deg": 79.3,
+  "answer": "d",
+  "implied_turn_deg": {
+   "a": 65.7,
+   "b": 64.6,
+   "c": 93.5,
+   "d": 79.3,
+   "e": 104.1,
+   "f": 80.6
+  },
+  "blind_run_1": "d",
+  "blind_run_2": "d"
+ },
+ "q04": {
+  "recording": "Raspberry 3 / r1",
+  "before_frame": 87,
+  "after_frame": 158,
+  "frames_in_turn": 296,
+  "turn_deg": 86.4,
+  "answer": "f",
+  "implied_turn_deg": {
+   "a": 104.5,
+   "b": 106.1,
+   "c": 84.4,
+   "d": 70.0,
+   "e": 70.5,
+   "f": 86.4
+  },
+  "blind_run_1": "f",
+  "blind_run_2": "f"
+ },
+ "q05": {
+  "recording": "Cherimoya 1 / r0",
+  "before_frame": 153,
+  "after_frame": 228,
+  "frames_in_turn": 323,
+  "turn_deg": 83.6,
+  "answer": "c",
+  "implied_turn_deg": {
+   "a": 60.1,
+   "b": 94.7,
+   "c": 83.6,
+   "d": 75.7,
+   "e": 71.7,
+   "f": 106.5
+  },
+  "blind_run_1": "c",
+  "blind_run_2": "c"
+ },
+ "q06": {
+  "recording": "Avocado Black 2 / r0",
+  "before_frame": 178,
+  "after_frame": 249,
+  "frames_in_turn": 328,
+  "turn_deg": 77.9,
+  "answer": "a",
+  "implied_turn_deg": {
+   "a": 77.9,
+   "b": 63.4,
+   "c": 106.7,
+   "d": 98.3,
+   "e": 68.2,
+   "f": 83.6
+  },
+  "blind_run_1": "a",
+  "blind_run_2": "a"
+ },
+ "q07": {
+  "recording": "Blackberry 3 / r0",
+  "before_frame": 19,
+  "after_frame": 90,
+  "frames_in_turn": 300,
+  "turn_deg": 85.2,
+  "answer": "d",
+  "implied_turn_deg": {
+   "a": 68.1,
+   "b": 106.9,
+   "c": 85.7,
+   "d": 85.2,
+   "e": 64.2,
+   "f": 105.1
+  },
+  "blind_run_1": "d",
+  "blind_run_2": "d"
+ },
+ "q08": {
+  "recording": "Raspberry 4 / r1",
+  "before_frame": 229,
+  "after_frame": 298,
+  "frames_in_turn": 302,
+  "turn_deg": 82.3,
+  "answer": "b",
+  "implied_turn_deg": {
+   "a": 76.4,
+   "b": 82.3,
+   "c": 65.1,
+   "d": 107.6,
+   "e": 60.5,
+   "f": 91.8
+  },
+  "blind_run_1": "b",
+  "blind_run_2": "d"
+ },
+ "q09": {
+  "recording": "Blackberry 2 / r0",
+  "before_frame": 185,
+  "after_frame": 250,
+  "frames_in_turn": 300,
+  "turn_deg": 78.0,
+  "answer": "e",
+  "implied_turn_deg": {
+   "a": 62.6,
+   "b": 95.2,
+   "c": 109.1,
+   "d": 101.8,
+   "e": 78.0,
+   "f": 78.8
+  },
+  "blind_run_1": "e",
+  "blind_run_2": "e"
+ },
+ "q10": {
+  "recording": "Strawberry 2 / r0",
+  "before_frame": 161,
+  "after_frame": 232,
+  "frames_in_turn": 305,
+  "turn_deg": 83.8,
+  "answer": "f",
+  "implied_turn_deg": {
+   "a": 66.6,
+   "b": 103.1,
+   "c": 81.0,
+   "d": 69.0,
+   "e": 102.8,
+   "f": 83.8
+  },
+  "blind_run_1": "f",
+  "blind_run_2": "f"
+ },
+ "q11": {
+  "recording": "Raspberry 2 / r2",
+  "before_frame": 34,
+  "after_frame": 108,
+  "frames_in_turn": 300,
+  "turn_deg": 88.8,
+  "answer": "a",
+  "implied_turn_deg": {
+   "a": 88.8,
+   "b": 76.7,
+   "c": 62.7,
+   "d": 100.1,
+   "e": 73.9,
+   "f": 105.1
+  },
+  "blind_run_1": "a",
+  "blind_run_2": "a"
+ },
+ "q12": {
+  "recording": "Avocado Black 1 / r0",
+  "before_frame": 123,
+  "after_frame": 196,
+  "frames_in_turn": 311,
+  "turn_deg": 84.5,
+  "answer": "b",
+  "implied_turn_deg": {
+   "a": 107.0,
+   "b": 84.5,
+   "c": 69.5,
+   "d": 98.6,
+   "e": 84.8,
+   "f": 72.1
+  },
+  "blind_run_1": "b",
+  "blind_run_2": "b"
+ },
+ "q13": {
+  "recording": "Blackberry 3 / r0",
+  "before_frame": 217,
+  "after_frame": 290,
+  "frames_in_turn": 300,
+  "turn_deg": 87.6,
+  "answer": "f",
+  "implied_turn_deg": {
+   "a": 104.9,
+   "b": 70.4,
+   "c": 101.4,
+   "d": 71.3,
+   "e": 86.9,
+   "f": 87.6
+  },
+  "blind_run_1": "f",
+  "blind_run_2": "a"
+ },
+ "q14": {
+  "recording": "Strawberry 3 / r2",
+  "before_frame": 15,
+  "after_frame": 92,
+  "frames_in_turn": 304,
+  "turn_deg": 91.2,
+  "answer": "e",
+  "implied_turn_deg": {
+   "a": 76.2,
+   "b": 60.7,
+   "c": 74.0,
+   "d": 88.6,
+   "e": 91.2,
+   "f": 61.3
+  },
+  "blind_run_1": "e",
+  "blind_run_2": "e"
+ },
+ "q15": {
+  "recording": "Cherimoya 1 / r2",
+  "before_frame": 201,
+  "after_frame": 282,
+  "frames_in_turn": 323,
+  "turn_deg": 90.3,
+  "answer": "a",
+  "implied_turn_deg": {
+   "a": 90.3,
+   "b": 103.0,
+   "c": 78.1,
+   "d": 75.9,
+   "e": 108.0,
+   "f": 60.9
+  },
+  "blind_run_1": "a",
+  "blind_run_2": "a"
+ },
+ "q16": {
+  "recording": "Raspberry 2 / r0",
+  "before_frame": 33,
+  "after_frame": 100,
+  "frames_in_turn": 282,
+  "turn_deg": 85.5,
+  "answer": "e",
+  "implied_turn_deg": {
+   "a": 109.7,
+   "b": 60.6,
+   "c": 107.1,
+   "d": 70.7,
+   "e": 85.5,
+   "f": 60.2
+  },
+  "blind_run_1": "e",
+  "blind_run_2": "e"
+ },
+ "q17": {
+  "recording": "Raspberry 6 / r0",
+  "before_frame": 41,
+  "after_frame": 110,
+  "frames_in_turn": 300,
+  "turn_deg": 82.8,
+  "answer": "b",
+  "implied_turn_deg": {
+   "a": 104.4,
+   "b": 82.8,
+   "c": 65.4,
+   "d": 104.3,
+   "e": 78.4,
+   "f": 61.2
+  },
+  "blind_run_1": "b",
+  "blind_run_2": "b"
+ },
+ "q18": {
+  "recording": "Nut 2 / r0",
+  "before_frame": 100,
+  "after_frame": 175,
+  "frames_in_turn": 319,
+  "turn_deg": 84.6,
+  "answer": "b",
+  "implied_turn_deg": {
+   "a": 67.7,
+   "b": 84.6,
+   "c": 107.4,
+   "d": 84.8,
+   "e": 107.2,
+   "f": 65.2
+  },
+  "blind_run_1": "b",
+  "blind_run_2": "b"
+ },
+ "q19": {
+  "recording": "Blackberry 1 / r0",
+  "before_frame": 87,
+  "after_frame": 163,
+  "frames_in_turn": 300,
+  "turn_deg": 91.2,
+  "answer": "d",
+  "implied_turn_deg": {
+   "a": 78.9,
+   "b": 68.1,
+   "c": 105.0,
+   "d": 91.2,
+   "e": 106.9,
+   "f": 62.4
+  },
+  "blind_run_1": "d",
+  "blind_run_2": "d"
+ },
+ "q20": {
+  "recording": "Strawberry 2 / r0",
+  "before_frame": 9,
+  "after_frame": 78,
+  "frames_in_turn": 305,
+  "turn_deg": 81.4,
+  "answer": "b",
+  "implied_turn_deg": {
+   "a": 88.3,
+   "b": 81.4,
+   "c": 69.2,
+   "d": 66.4,
+   "e": 98.9,
+   "f": 107.9
+  },
+  "blind_run_1": "b",
+  "blind_run_2": "b"
+ },
+ "q21": {
+  "recording": "Cactus fruit green 1 / r1",
+  "before_frame": 97,
+  "after_frame": 165,
+  "frames_in_turn": 310,
+  "turn_deg": 79.0,
+  "answer": "b",
+  "implied_turn_deg": {
+   "a": 101.5,
+   "b": 79.0,
+   "c": 79.8,
+   "d": 68.7,
+   "e": 92.8,
+   "f": 67.2
+  },
+  "blind_run_1": "b",
+  "blind_run_2": "a"
+ },
+ "q22": {
+  "recording": "Blackberry 4 / r0",
+  "before_frame": 204,
+  "after_frame": 275,
+  "frames_in_turn": 306,
+  "turn_deg": 83.5,
+  "answer": "e",
+  "implied_turn_deg": {
+   "a": 61.0,
+   "b": 91.1,
+   "c": 109.9,
+   "d": 66.0,
+   "e": 83.5,
+   "f": 77.2
+  },
+  "blind_run_1": "e",
+  "blind_run_2": "e"
+ },
+ "q23": {
+  "recording": "Avocado Black 2 / r2",
+  "before_frame": 166,
+  "after_frame": 246,
+  "frames_in_turn": 328,
+  "turn_deg": 87.8,
+  "answer": "a",
+  "implied_turn_deg": {
+   "a": 87.8,
+   "b": 105.4,
+   "c": 106.2,
+   "d": 70.9,
+   "e": 60.9,
+   "f": 79.3
+  },
+  "blind_run_1": "a",
+  "blind_run_2": "a"
+ },
+ "q24": {
+  "recording": "Raspberry 4 / r0",
+  "before_frame": 159,
+  "after_frame": 225,
+  "frames_in_turn": 301,
+  "turn_deg": 78.9,
+  "answer": "e",
+  "implied_turn_deg": {
+   "a": 91.3,
+   "b": 77.5,
+   "c": 61.4,
+   "d": 65.6,
+   "e": 78.9,
+   "f": 88.5
+  },
+  "blind_run_1": "a",
+  "blind_run_2": "e"
+ },
+ "q25": {
+  "recording": "Blackberry 3 / r1",
+  "before_frame": 220,
+  "after_frame": 294,
+  "frames_in_turn": 300,
+  "turn_deg": 88.8,
+  "answer": "d",
+  "implied_turn_deg": {
+   "a": 73.0,
+   "b": 99.5,
+   "c": 81.7,
+   "d": 88.8,
+   "e": 65.0,
+   "f": 101.0
+  },
+  "blind_run_1": "a",
+  "blind_run_2": "d"
+ },
+ "q26": {
+  "recording": "Strawberry 3 / r0",
+  "before_frame": 42,
+  "after_frame": 117,
+  "frames_in_turn": 304,
+  "turn_deg": 88.8,
+  "answer": "a",
+  "implied_turn_deg": {
+   "a": 88.8,
+   "b": 60.1,
+   "c": 82.4,
+   "d": 96.6,
+   "e": 68.7,
+   "f": 72.6
+  },
+  "blind_run_1": "c",
+  "blind_run_2": "a"
+ },
+ "q27": {
+  "recording": "Strawberry 3 / r1",
+  "before_frame": 109,
+  "after_frame": 178,
+  "frames_in_turn": 303,
+  "turn_deg": 82.0,
+  "answer": "d",
+  "implied_turn_deg": {
+   "a": 101.6,
+   "b": 67.1,
+   "c": 96.1,
+   "d": 82.0,
+   "e": 62.8,
+   "f": 82.5
+  },
+  "blind_run_1": "c",
+  "blind_run_2": "d"
+ },
+ "q28": {
+  "recording": "Blackberry 4 / r0",
+  "before_frame": 91,
+  "after_frame": 162,
+  "frames_in_turn": 306,
+  "turn_deg": 83.5,
+  "answer": "a",
+  "implied_turn_deg": {
+   "a": 83.5,
+   "b": 101.8,
+   "c": 83.7,
+   "d": 66.8,
+   "e": 68.2,
+   "f": 101.2
+  },
+  "blind_run_1": "a",
+  "blind_run_2": "a"
+ },
+ "q29": {
+  "recording": "Blackberry 1 / r1",
+  "before_frame": 220,
+  "after_frame": 289,
+  "frames_in_turn": 300,
+  "turn_deg": 82.8,
+  "answer": "b",
+  "implied_turn_deg": {
+   "a": 71.5,
+   "b": 82.8,
+   "c": 60.1,
+   "d": 60.5,
+   "e": 73.8,
+   "f": 99.1
+  },
+  "blind_run_1": "b",
+  "blind_run_2": "b"
+ },
+ "q30": {
+  "recording": "Strawberry 3 / r1",
+  "before_frame": 218,
+  "after_frame": 288,
+  "frames_in_turn": 303,
+  "turn_deg": 83.2,
+  "answer": "c",
+  "implied_turn_deg": {
+   "a": 90.2,
+   "b": 74.5,
+   "c": 83.2,
+   "d": 61.4,
+   "e": 101.0,
+   "f": 67.9
+  },
+  "blind_run_1": "c",
+  "blind_run_2": "c"
+ },
+ "q31": {
+  "recording": "Cantaloupe 3 / r0",
+  "before_frame": 210,
+  "after_frame": 280,
+  "frames_in_turn": 314,
+  "turn_deg": 80.3,
+  "answer": "e",
+  "implied_turn_deg": {
+   "a": 61.9,
+   "b": 64.4,
+   "c": 106.9,
+   "d": 79.8,
+   "e": 80.3,
+   "f": 99.9
+  },
+  "blind_run_1": "e",
+  "blind_run_2": "e"
+ },
+ "q32": {
+  "recording": "Cucumber 11 / r0",
+  "before_frame": 47,
+  "after_frame": 126,
+  "frames_in_turn": 312,
+  "turn_deg": 91.2,
+  "answer": "c",
+  "implied_turn_deg": {
+   "a": 61.1,
+   "b": 63.1,
+   "c": 91.2,
+   "d": 82.0,
+   "e": 102.1,
+   "f": 73.8
+  },
+  "blind_run_1": "c",
+  "blind_run_2": "c"
+ }
+}

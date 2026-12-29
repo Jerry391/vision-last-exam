@@ -94,7 +94,7 @@ CI checks the following fields and ranges:
   - `silent_video` and `audio_removed = true` tasks must have 0 audio streams and no standalone audio files.
   - Do not pin `FROM --platform=...` or `apt-get install pkg=version` in `Dockerfile`, and do not reference `solution/` or `tests/`.
   - State every tolerance, unit, coordinate frame, and boundary check from `evaluate.py` inside `instruction.md`; use placeholders (`<number>`) in schema examples rather than real ground-truth values.
-  - `evaluate.py` runs offline with no network or LLM SDK imports. Do not write `reward.json` (Harbor overrides `reward.txt` if present). Missing files, bad JSON, wrong value types, or duplicate/extra keys must exit `0` with `reward = 0` rather than crashing (verify this locally and expect human reviewers to check it, since `oracle`/`nop` alone do not test malformed inputs).
+  - `evaluate.py` runs offline with no network or LLM SDK imports. Do not write `reward.json` (Harbor overrides `reward.txt` if present). Missing files, bad JSON, wrong value types, or duplicate/extra keys must exit `0` with `reward = 0` rather than crashing (CI runs `scripts/check_verifier_robustness.py` on new tasks and on fixes that touch `tests/`; `oracle`/`nop` alone do not test malformed inputs, so run it locally as shown below).
 
 ### Local Checks Before Opening a PR
 
@@ -105,6 +105,13 @@ uv tool install "harbor==0.31.0"                 # or: pip install "harbor==0.31
 python3 scripts/validate_tasks.py tasks/<task-id>
 harbor run -p tasks/<task-id> --agent oracle     # must score 1.0
 harbor run -p tasks/<task-id> --agent nop        # must score 0.0
+```
+
+CI also feeds malformed answers to `tests/test.sh` and fails the PR if the verifier crashes or scores them `1`. To run the same probes without Docker (`solve.sh` and `test.sh` must honor `VLE_WORKSPACE_DIR` / `VLE_LOG_DIR`, and their Python packages must be installed). For a frozen `v0.1` task, add the `--no-strict-*` flags that `.github/workflows/ci.yml` passes:
+
+```bash
+ws=$(mktemp -d) && cp -r tasks/<task-id>/environment/assets/. "$ws"
+python3 scripts/check_verifier_robustness.py --task-root tasks/<task-id> --workspace "$ws" --log-dir "$(mktemp -d)"
 ```
 
 For new tasks, include a **positioning & novelty note** (`domain`, `capability`, and difference from existing tasks), a **3–4 sentence `Solvability Reason`**, the **independent objective Ground Truth provenance** (real-world captures/recordings strongly preferred; controlled simulations discussed individually), and a self-evaluation summary from **>= 1 mainstream frontier model** (GPT, Claude, Gemini, Qwen, etc., in the PR body or `authoring/`—`reward = 0` failure is encouraged, and high-quality tasks that a model solves are still welcome with rationale for human review).
@@ -119,7 +126,7 @@ For new tasks, include a **positioning & novelty note** (`domain`, `capability`,
 
 ## 3. Review & Release Flow
 
-1. **Automated checks & AI-assisted quality pre-screen:** Open PRs against `main` as default. Opening or updating a PR automatically applies `new-task`, `task-fix`, or `infra`, runs static validation and `harbor==0.31.0` `oracle`/`nop` trials, and updates the sticky overview card. Draft PRs and `infra`-only PRs do not enter task reviewer routing. To keep review turnaround responsive as community submissions scale, maintainers also use an **AI-assisted quality pre-screen** on new-task PRs to surface hard specification/provenance/verifier defects before assigning reviewers. High-confidence automated rejections include explicit reasons and invite authors to reply for immediate human review and reopening if mistaken. All final acceptance decisions remain human-led.
+1. **Automated checks & AI-assisted quality pre-screen:** Open PRs against `main` as default. Opening or updating a PR automatically applies `new-task`, `task-fix`, or `infra`, runs static validation, `harbor==0.31.0` `oracle`/`nop` trials and verifier robustness probes, and updates the sticky overview card. Draft PRs and `infra`-only PRs do not enter task reviewer routing. To keep review turnaround responsive as community submissions scale, maintainers also use an **AI-assisted quality pre-screen** on new-task PRs to surface hard specification/provenance/verifier defects before assigning reviewers. High-confidence automated rejections include explicit reasons and invite authors to reply for immediate human review and reopening if mistaken. All final acceptance decisions remain human-led.
 2. **Staged two-reviewer sign-off (`2 / 2`) & inactivity cleanup:** Once CI and initial triage pass, the PR receives `waiting-on-reviewer` and is assigned 1 primary reviewer from `.github/reviewers.toml`, automatically expanding to a 2nd reviewer after `1 / 2` approval. Pushing a new commit re-runs CI and requires fresh confirmation on the latest head commit. If a PR enters `waiting-on-author` (missing required evidence, failing CI, or requested changes), automation posts a gentle reminder after **3 days** of inactivity and auto-closes it after **7 days** to keep queues clean — authors are always welcome to reply or reopen once updated. Upon receiving `2 / 2` eligible approvals on the current head commit, the PR transitions to `ready-to-merge`, automatically retargets its base branch to **`v0.2`**, and is merged by maintainers via `Squash and merge` (merging any paired HF Dataset PR alongside for `> 30 MiB` media) so `main` stays frozen at `v0.1.1`.
 3. **Batched releases:** Tasks and fixes merged into the `v0.2` staging branch undergo scheduled full-model leaderboard evaluation and final release curation; selected high-quality tasks are then promoted into `main` alongside an updated `registry.json` and an official GitHub Release (`v0.2.0`).
 

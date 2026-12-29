@@ -94,7 +94,7 @@ CI 将对以下字段与取值范围进行严格校验：
   - `silent_video` 或 `audio_removed = true` 任务不得包含任何音频轨道或独立音频文件。
   - `Dockerfile` 禁止声明 `FROM --platform=...`、禁止锁定 `apt-get install pkg=version` 具体版本号，且不得引用 `solution/` 或 `tests/` 目录。
   - `instruction.md` 须完整陈述 `evaluate.py` 中执行的所有容差、单位、坐标系与边界规则；JSON 示例中应使用 `<number>` 等占位符，请勿填入真实真值。
-  - `evaluate.py` 在断网环境下运行，禁止导入任何网络请求或大模型 SDK 库，且禁止生成 `reward.json`（Harbor 会优先读取该文件并覆盖 `reward.txt`）。面对缺失文件、非法 JSON、错误类型或重复/多余字段时，脚本应正常退出（`exit 0` 并写出 `reward = 0`），不得抛出未捕获异常（此项需作者本地自测并在人工审题阶段复核，`oracle`/`nop` 无法单独覆盖全部畸形输入）。
+  - `evaluate.py` 在断网环境下运行，禁止导入任何网络请求或大模型 SDK 库，且禁止生成 `reward.json`（Harbor 会优先读取该文件并覆盖 `reward.txt`）。面对缺失文件、非法 JSON、错误类型或重复/多余字段时，脚本应正常退出（`exit 0` 并写出 `reward = 0`），不得抛出未捕获异常（CI 会对新任务及改动 `tests/` 的修复运行 `scripts/check_verifier_robustness.py`；`oracle`/`nop` 无法覆盖畸形输入，请按下文先在本地运行）。
 
 ### 提交前本地验证
 
@@ -105,6 +105,13 @@ uv tool install "harbor==0.31.0"                 # 或：pip install "harbor==0.
 python3 scripts/validate_tasks.py tasks/<task-id>
 harbor run -p tasks/<task-id> --agent oracle     # 须稳定获得 1.0
 harbor run -p tasks/<task-id> --agent nop        # 须稳定获得 0.0
+```
+
+CI 还会向 `tests/test.sh` 输入畸形答案，判分脚本崩溃或给出 `1` 分时 PR 不通过。如需免 Docker 在本地运行同一组检查（`solve.sh` 与 `test.sh` 须支持 `VLE_WORKSPACE_DIR` / `VLE_LOG_DIR`，并已安装所需 Python 包）。检查冻结的 `v0.1` 任务时，请加上 `.github/workflows/ci.yml` 传入的 `--no-strict-*` 参数：
+
+```bash
+ws=$(mktemp -d) && cp -r tasks/<task-id>/environment/assets/. "$ws"
+python3 scripts/check_verifier_robustness.py --task-root tasks/<task-id> --workspace "$ws" --log-dir "$(mktemp -d)"
 ```
 
 提交新任务 PR 时，请在 PR 描述（或 `authoring/` 目录）中附上 **定位与差异说明**（`domain`、`capability` 及与现有题库的差异）、**3–4 句 `Solvability Reason`**、**独立客观的 Ground Truth 来源说明**（优先鼓励实拍与真实科研数据，非实拍仿真将在审题阶段单独讨论），以及至少 **1 个主流前沿模型**（GPT / Claude / Gemini / Qwen 等均可）的自测结果与简要分析（鼓励展示 `reward = 0` 失败；若模型做出来但作者仍认为题目质量高，同样欢迎提 PR 并说明理由由审题人评估）。
@@ -119,7 +126,7 @@ harbor run -p tasks/<task-id> --agent nop        # 须稳定获得 0.0
 
 ## 3. 审核与发版流程
 
-1. **自动化门禁与 AI 辅助质量预筛：** PR 默认提向 `main` 即可。PR 创建或更新后，工作流将自动标注 `new-task`、`task-fix` 或 `infra`，运行静态规范校验与 `harbor==0.31.0` `oracle`/`nop` 验证，并更新置顶状态概览卡（Draft PR 与纯 `infra` PR 不进入审题指派队列）。随着社区投稿量增长，维护团队会在新题 PR 上运行 **AI 辅助质量预筛**，提前发现硬性规范/溯源/判分矛盾问题。若因高置信度质量硬伤触发自动关闭，反馈中会明确原因——若属误判或遗漏说明，只需直接在 PR 留言，维护者会人工复核并立即重开。所有最终录用决定始终由人类审题人完成。
+1. **自动化门禁与 AI 辅助质量预筛：** PR 默认提向 `main` 即可。PR 创建或更新后，工作流将自动标注 `new-task`、`task-fix` 或 `infra`，运行静态规范校验、`harbor==0.31.0` `oracle`/`nop` 验证与判分脚本健壮性检查，并更新置顶状态概览卡（Draft PR 与纯 `infra` PR 不进入审题指派队列）。随着社区投稿量增长，维护团队会在新题 PR 上运行 **AI 辅助质量预筛**，提前发现硬性规范/溯源/判分矛盾问题。若因高置信度质量硬伤触发自动关闭，反馈中会明确原因——若属误判或遗漏说明，只需直接在 PR 留言，维护者会人工复核并立即重开。所有最终录用决定始终由人类审题人完成。
 2. **分阶段双人审题（`2 / 2`）与超时提醒：** CI 与初筛通过后，PR 自动标记为 `waiting-on-reviewer`，系统依据 `.github/reviewers.toml` 先派 1 位主审，获 `1 / 2` Approve 后自动扩派第 2 位审题人。若作者推送新 commit，CI 将重新运行，旧提交上的审批不再计入最新 commit 的放行条件。若 PR 处于 `waiting-on-author`（缺必需说明、CI 未通过或需修改），系统会在无更新满 **3 天**时发出友好提醒、满 **7 天**自动关闭以保持队列整洁——作者补充完善后可随时回复或重开。当最新 commit 获得 `2 / 2` Approve 后，状态转为 `ready-to-merge`，自动化会将其目标分支切至 **`v0.2`** 并由维护者通过 `Squash and merge` 合入（含 `> 30 MiB` 媒体时同步合入对应的 HF Dataset PR），以保持 `main` 上的 `v0.1.1` 基线冻结可复现。
 3. **批次发版：** 合入 `v0.2` 预发布分支的新任务与修复进入发版候选池，按版本周期统一开展全量前沿模型评测与质量终审筛选；最终入选的高质量任务连同更新后的 `registry.json` 统一合入 `main` 并发布正式 GitHub Release（`v0.2.0`）。
 

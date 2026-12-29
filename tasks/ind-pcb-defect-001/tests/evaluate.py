@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Deterministic verifier for ind-pcb-defect-001."""
-import argparse, json
+import argparse, json, math
 from pathlib import Path
+
+def reject_constant(name):
+    raise ValueError(f"non-standard JSON constant {name}")
 
 def main():
     ap = argparse.ArgumentParser()
@@ -20,7 +23,7 @@ def main():
         Path(args.report).write_text(json.dumps({"reward": 0, "error": "missing answer.json"}, indent=2) + "\n", encoding="utf-8")
         return
     try:
-        data = json.loads(ans_p.read_text(encoding="utf-8"))["boards"]
+        data = json.loads(ans_p.read_text(encoding="utf-8"), parse_constant=reject_constant)["boards"]
         cls_ok = 0
         tp = fp = fn = 0
         per_board = {}
@@ -30,6 +33,8 @@ def main():
             is_cls = (p_cls == g["defect_type"])
             if is_cls: cls_ok += 1
             pts = [[float(xy[0]), float(xy[1])] for xy in p["centers_xy"]]
+            if not all(math.isfinite(v) for pt in pts for v in pt):
+                raise ValueError(f"{bid}: coordinates must be finite")
             boxes = g["bboxes_xywh"]
             matched_b = set()
             b_tp = 0

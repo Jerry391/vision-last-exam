@@ -393,6 +393,37 @@ class ValidateTasksTests(unittest.TestCase):
                     errs_ok, _ = vt.validate_pr_diff("base", frozen, allow_frozen_edit=True, allow_repo_changes=False)
                     self.assertEqual(errs_ok, [])
 
+    def test_pr_diff_treats_tasks_already_in_the_base_as_existing(self) -> None:
+        frozen = {"phys-frozen-001": {}}
+
+        def scope_errors(*diff: str) -> str:
+            with mock.patch.object(vt, "git_lines", return_value=list(diff)):
+                errs, _ = vt.validate_pr_diff("base", frozen, allow_frozen_edit=False, allow_repo_changes=False)
+            return "\n".join(errs)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for tid in ("phys-frozen-001", "phys-merged-001", "phys-merged-002"):
+                populate_valid_task(root / "tasks", tid)
+            merged_1 = "M\ttasks/phys-merged-001/tests/evaluate.py"
+            merged_2 = "M\ttasks/phys-merged-002/task.toml"
+            with mock.patch.object(vt, "REPO_ROOT", root):
+                # A batched repair may cover several merged tasks, with or without frozen ones.
+                self.assertEqual(scope_errors(merged_1, merged_2), "")
+                self.assertEqual(scope_errors(merged_1, "M\ttasks/phys-frozen-001/tests/evaluate.py"), "")
+                self.assertEqual(scope_errors("A\ttasks/phys-merged-001/authoring/notes.md"), "")
+                # It still cannot carry a new task or outer repository files.
+                self.assertIn("mixes new task(s)", scope_errors(merged_1, "A\ttasks/phys-new-001/task.toml"))
+                self.assertIn("only modify files under tasks/", scope_errors(merged_1, "M\tREADME.md"))
+                # Renaming a task folder creates a new task ID.
+                self.assertIn(
+                    "1 PR = 1 Task rule violated",
+                    scope_errors(
+                        "R100\ttasks/phys-merged-001/task.toml\ttasks/phys-new-001/task.toml",
+                        "A\ttasks/phys-new-002/task.toml",
+                    ),
+                )
+
     def test_dockerfile_hf_fetch_requires_pinned_sha_and_checksum_outside_comments(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             t = populate_valid_task(Path(td), "phys-hf-demo-001")

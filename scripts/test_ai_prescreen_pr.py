@@ -153,6 +153,12 @@ class AiPrescreenTests(unittest.TestCase):
             ok, _ = ap.check_apply_eligibility("o/r", 42, {})
             self.assertFalse(ok)
 
+            # Repair of a task that is already in the PR base -> ineligible
+            files = [{"filename": "tasks/phys-brand-new-001/tests/evaluate.py", "status": "modified"}]
+            ok, reason = ap.check_apply_eligibility("o/r", 42, {})
+            self.assertFalse(ok)
+            self.assertIn("already merged", reason)
+
     def test_render_comment_supports_canonical_rubric_schema(self):
         bundle = {"number": 99, "author": "bob", "head_sha": "c" * 40}
         verdict = {

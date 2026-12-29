@@ -72,7 +72,7 @@ if args[0] == "api":
         marker.touch()
         print(json.dumps(pr))
     elif endpoint.endswith("/pulls/42/files?per_page=100"):
-        emit_list([{"filename": "tasks/bio-fixture-001/task.toml"}])
+        emit_list(fixture["files"])
     elif "/actions/workflows/ci.yml/runs?" in endpoint:
         print(json.dumps({"workflow_runs": fixture["runs"]}))
     elif endpoint.endswith("/pulls/42/reviews?per_page=100"):
@@ -131,7 +131,8 @@ class QueueWorkflowTests(unittest.TestCase):
                 advanced_head=None, updated_labels=None, pr_body=DEFAULT_NEW_TASK_BODY, updated_body=None,
                 review_state="approved", pr_action="synchronize", base_ref="main",
                 associated=(42,), ambiguous=False, other_fork=False, draft=False,
-                use_isolated_meta_dir=False, wf_path=".github/workflows/ci.yml"):
+                use_isolated_meta_dir=False, wf_path=".github/workflows/ci.yml",
+                files=({"filename": "tasks/bio-fixture-001/task.toml", "status": "added"},)):
         workflow = (ROOT / ".github/workflows/pr-queue.yml").read_text()
         # The routing step is the last step and its run block is shell source.
         script = textwrap.dedent(workflow.split("- name: Route PR queue state & reviewer", 1)[1]
@@ -162,6 +163,7 @@ class QueueWorkflowTests(unittest.TestCase):
                     "assignees": [{"login": u} for u in assignees],
                 },
                 "runs": list(runs), "reviews": list(reviews), "comments": list(comments),
+                "files": list(files),
                 "reject_reviewers": list(reject_reviewers),
                 "silent_drop_reviewers": list(silent_drop_reviewers),
                 "advanced_head": advanced_head, "updated_labels": updated_labels, "updated_body": updated_body,
@@ -296,6 +298,20 @@ class QueueWorkflowTests(unittest.TestCase):
         adds = [arg for e in edits if "--add-label" in e for arg in e[e.index("--add-label") + 1].split(",")]
         self.assertIn("task-fix", adds)
         self.assertNotIn("new-task", adds)
+
+    def test_repair_of_task_merged_after_v01_is_labeled_task_fix(self):
+        reg = {"releases": {"v0.1": {"tasks": {"bio-frozen-001": {"git_tree": "1234567"}}}}}
+        merged = {"filename": f"tasks/{TASK}/tests/evaluate.py", "status": "modified"}
+        frozen = {"filename": "tasks/bio-frozen-001/tests/evaluate.py", "status": "modified"}
+        for files in ([merged], [merged, frozen]):
+            with self.subTest(files=files):
+                # A repair has no Solvability Reason, so an empty body must not hold it.
+                m = self.execute(event="workflow_run", initial_labels=(), registry_obj=reg, runs=[ci()],
+                                 base_ref="v0.2", pr_body="", files=files)
+                edits, _ = self.assert_state(m, "waiting-on-reviewer", assigned=True)
+                adds = [arg for e in edits if "--add-label" in e for arg in e[e.index("--add-label") + 1].split(",")]
+                self.assertIn("task-fix", adds)
+                self.assertNotIn("new-task", adds)
 
     def test_two_reviewer_policy_assigns_two_and_requires_two_approvals(self):
         toml_two = 'reviewers_per_pr = 2\nrequired_approvals = 2\ndefault = ["rev1", "rev2", "rev3"]\n'

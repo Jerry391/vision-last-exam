@@ -210,6 +210,12 @@ def check_apply_eligibility(
         return False, "not a single-task PR"
     if touched_tasks[0] in load_frozen_v01_ids():
         return False, "existing frozen v0.1 task-fix PR"
+    task_toml = f"tasks/{touched_tasks[0]}/task.toml"
+    if not any(
+        f.get("filename") == task_toml and f.get("status", "added") in {"added", "renamed", "copied"}
+        for f in files if isinstance(f, dict)
+    ):
+        return False, "repair of a task already merged into the PR base"
 
     if not force:
         missing_ev = _missing_pr_body_evidence(str(pr.get("body") or ""))

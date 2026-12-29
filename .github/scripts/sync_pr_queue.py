@@ -90,6 +90,21 @@ def load_frozen_ids() -> set[str]:
     return set(data.get("releases", {}).get("v0.1", {}).get("tasks", {}).keys())
 
 
+def new_task_ids(files: list[dict], frozen_ids: set[str]) -> set[str]:
+    """Return tasks this PR creates, judged by an added tasks/<id>/task.toml.
+
+    Tasks already merged into the PR base (for example `v0.2`) are not in the v0.1
+    registry, so the registry alone cannot tell a repair from a new submission.
+    """
+    created: set[str] = set()
+    for item in files:
+        segs = str(item.get("filename") or "").split("/")
+        if len(segs) == 3 and segs[0] == "tasks" and segs[2] == "task.toml" and segs[1] not in frozen_ids:
+            if item.get("status", "added") in {"added", "renamed", "copied"}:
+                created.add(segs[1])
+    return created
+
+
 def load_reviewer_config() -> dict:
     if not REVIEWERS_CONFIG.is_file():
         return {}
@@ -957,13 +972,14 @@ def handle_pr(
         return
 
     frozen_ids = load_frozen_ids()
-    all_frozen = bool(frozen_ids) and all(tid in frozen_ids for tid in touched_tasks) and not outside_task_files
-    none_frozen = all(tid not in frozen_ids for tid in touched_tasks) and not outside_task_files
+    created = new_task_ids(files, frozen_ids)  # type: ignore[arg-type]
+    all_existing = not created and not outside_task_files
+    all_new = created == set(touched_tasks) and not outside_task_files
 
-    if all_frozen:
+    if all_existing:
         category_label: str | None = "task-fix"
         remove_cat = ["new-task", "infra"]
-    elif none_frozen:
+    elif all_new:
         category_label = "new-task"
         remove_cat = ["task-fix", "infra"]
     else:

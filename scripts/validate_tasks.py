@@ -952,6 +952,7 @@ def validate_pr_diff(
     diff_lines = git_lines(["-c", "core.quotePath=false", "diff", "--name-status", f"{pr_base}...HEAD"])
 
     touched_tasks: set[str] = set()
+    added_tasks: set[str] = set()
     frozen_subpaths: dict[str, list[str]] = {}
     outside_task_files: list[str] = []
 
@@ -962,19 +963,25 @@ def validate_pr_diff(
             if len(segs) >= 3 and segs[0] == "tasks":
                 tid = segs[1]
                 touched_tasks.add(tid)
+                # A task is new when this diff creates its task.toml. Tasks already merged
+                # into the base (for example v0.2) are not in the v0.1 registry either.
+                if p == parts[-1] and segs[2:] == ["task.toml"] and parts[0][:1] in {"A", "R", "C"}:
+                    added_tasks.add(tid)
                 if tid in frozen_tasks:
                     frozen_subpaths.setdefault(tid, []).append("/".join(segs[2:]))
             else:
                 outside_task_files.append(p)
 
     touched_frozen = sorted(tid for tid in touched_tasks if tid in frozen_tasks)
-    touched_new = sorted(tid for tid in touched_tasks if tid not in frozen_tasks)
+    touched_new = sorted(tid for tid in added_tasks if tid not in frozen_tasks)
+    touched_merged = sorted(touched_tasks - set(touched_frozen) - set(touched_new))
+    touched_existing = sorted([*touched_frozen, *touched_merged])
 
     # Scope rules for new tasks are derived strictly from the diff and cannot
     # be bypassed by stale 'task-fix' or 'infra' labels.
-    if touched_frozen and touched_new:
+    if touched_existing and touched_new:
         errors.append(
-            f"PR mixes new task(s) ({', '.join(touched_new)}) with frozen v0.1 task(s) ({', '.join(touched_frozen)}). "
+            f"PR mixes new task(s) ({', '.join(touched_new)}) with existing task(s) ({', '.join(touched_existing)}). "
             "Submit new tasks (1 PR = 1 Task) and existing-task fixes in separate PRs."
         )
 
@@ -988,7 +995,7 @@ def validate_pr_diff(
             f"New task PR must only modify files under tasks/<task-id>/ (unexpected changes: {', '.join(outside_task_files[:5])})"
         )
 
-    if touched_frozen and outside_task_files and not allow_repo_changes:
+    if touched_existing and outside_task_files and not allow_repo_changes:
         errors.append(
             f"Task PR must only modify files under tasks/ (unexpected changes: {', '.join(outside_task_files[:5])})"
         )

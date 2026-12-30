@@ -1552,6 +1552,24 @@ class QueueWorkflowTests(unittest.TestCase):
         self.assertFalse(has_close(m_reopened))
         self.assert_state(m_reopened, "waiting-on-author")
 
+        # 3b. The same closure note counts when a maintainer account posted it, but not when an outsider did.
+        for association, expect_close in (("MEMBER", False), ("NONE", True)):
+            with self.subTest(association=association):
+                m_user_note = self.execute(
+                    event="review_bridge",
+                    review_state="changes_requested",
+                    trigger_reviewer="rev2",
+                    runs=[ci()],
+                    reviews=[rej],
+                    comments=[{
+                        **prior_close_comment,
+                        "user": {"login": "someone", "type": "User"},
+                        "author_association": association,
+                    }],
+                    reviewers_toml=toml_pool,
+                )
+                self.assertEqual(has_close(m_user_note), expect_close)
+
         # 4. Unrelated review events (another collaborator's [Needs Fix] or an outsider's approval)
         #    must NEVER close even if an older [Reject] exists on this HEAD.
         m_other_needs_fix = self.execute(

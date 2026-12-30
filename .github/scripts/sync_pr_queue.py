@@ -1387,7 +1387,7 @@ def auto_close_on_human_reject(
         cuser = c.get("user") or {}
         clogin = str(cuser.get("login") or "").lower()
         ctype = str(cuser.get("type") or "")
-        assoc = str(cuser.get("author_association") or "").upper()
+        assoc = str(c.get("author_association") or "").upper()
         is_trusted = (clogin == "github-actions[bot]") or (ctype == "Bot") or (assoc in ELIGIBLE_ASSOCIATIONS)
         if is_trusted and marker in str(c.get("body") or ""):
             print(f"PR #{pr_number}: already auto-closed once for {head_sha[:7]}; respecting reopened state.")

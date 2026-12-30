@@ -110,6 +110,7 @@ harbor run -p tasks/<task-id> --agent nop        # 须稳定获得 0.0
 CI 还会向 `tests/test.sh` 输入畸形答案，判分脚本崩溃或给出 `1` 分时 PR 不通过。如需免 Docker 在本地运行同一组检查（`solve.sh` 与 `test.sh` 须支持 `VLE_WORKSPACE_DIR` / `VLE_LOG_DIR`，并已安装所需 Python 包）。检查冻结的 `v0.1` 任务时，请加上 `.github/workflows/ci.yml` 传入的 `--no-strict-*` 参数：
 
 ```bash
+# 若 Dockerfile 将 assets/ 复制到 /workspace/assets/，请先 mkdir "$ws/assets"，再复制到 "$ws/assets"
 ws=$(mktemp -d) && cp -r tasks/<task-id>/environment/assets/. "$ws"
 python3 scripts/check_verifier_robustness.py --task-root tasks/<task-id> --workspace "$ws" --log-dir "$(mktemp -d)"
 ```

@@ -37,6 +37,7 @@ Read [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) ([中文](docs/CONTRIBUTING_zh
   python3 scripts/validate_tasks.py tasks/<task-id>
   harbor run -p tasks/<task-id> --agent oracle   # must score 1.0
   harbor run -p tasks/<task-id> --agent nop      # must score 0.0
+  # if the Dockerfile copies assets/ to /workspace/assets/: mkdir "$ws/assets" and copy into "$ws/assets" instead
   ws=$(mktemp -d) && cp -r tasks/<task-id>/environment/assets/. "$ws"
   python3 scripts/check_verifier_robustness.py --task-root tasks/<task-id> --workspace "$ws" --log-dir "$(mktemp -d)"
   ```

@@ -110,6 +110,7 @@ harbor run -p tasks/<task-id> --agent nop        # must score 0.0
 CI also feeds malformed answers to `tests/test.sh` and fails the PR if the verifier crashes or scores them `1`. To run the same probes without Docker (`solve.sh` and `test.sh` must honor `VLE_WORKSPACE_DIR` / `VLE_LOG_DIR`, and their Python packages must be installed). For a frozen `v0.1` task, add the `--no-strict-*` flags that `.github/workflows/ci.yml` passes:
 
 ```bash
+# if the Dockerfile copies assets/ to /workspace/assets/: mkdir "$ws/assets" and copy into "$ws/assets" instead
 ws=$(mktemp -d) && cp -r tasks/<task-id>/environment/assets/. "$ws"
 python3 scripts/check_verifier_robustness.py --task-root tasks/<task-id> --workspace "$ws" --log-dir "$(mktemp -d)"
 ```

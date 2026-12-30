@@ -42,6 +42,24 @@ class AiPrescreenTests(unittest.TestCase):
         self.assertIn("at most once per PR", body)
         self.assertIn("Inspect frame 0 and final frame for leaks.", body)
 
+    def test_fix_bundle_uses_the_patch_budget_for_small_prs(self):
+        def summary(n_files: int) -> str:
+            diff = "\n".join(f"+line {i:04d}" for i in range(500)) + "\n+REAL_FIX\n"
+            files = [
+                {"filename": f"tasks/t-{i}/tests/evaluate.py", "status": "modified", "patch": diff}
+                for i in range(n_files)
+            ]
+
+            def fake_api(path, env, **kwargs):
+                return files if "/files" in path else {"title": "t", "body": "b", "head": {"sha": "a" * 40}}
+
+            with patch.object(ap, "gh_api_json", side_effect=fake_api):
+                return ap.collect_fix_pr_bundle("o/r", 1, {})["patch_summary"]
+
+        self.assertIn("REAL_FIX", summary(1))
+        self.assertNotIn("REAL_FIX", summary(4))
+        self.assertLess(len(summary(30)), ap.MAX_FIX_PATCH_CHARS + 30 * 200)
+
     def test_render_pass_comment_has_no_bounce_marker(self):
         bundle = {"number": 42, "author": "alice", "head_sha": "b" * 40}
         verdict = {

@@ -1097,6 +1097,9 @@ def collect_fix_pr_bundle(repo: str, pr_number: int, env: dict[str, str]) -> dic
     touched_tasks = sorted({fn.split("/")[1] for fn in filenames if fn.startswith("tasks/") and len(fn.split("/")) >= 3})
     patches: list[str] = []
     remaining = MAX_FIX_PATCH_CHARS
+    # One to three changed files share the whole budget; larger batches keep a 2200-char cap per file.
+    n_patches = sum(1 for f in files if isinstance(f, dict) and f.get("patch"))
+    per_file = max(2200, MAX_FIX_PATCH_CHARS // max(1, n_patches))
     for f in files:
         if not isinstance(f, dict):
             continue
@@ -1105,7 +1108,7 @@ def collect_fix_pr_bundle(repo: str, pr_number: int, env: dict[str, str]) -> dic
         patch = str(f.get("patch") or "")
         header = f"### File [{st}]: `{fn}` (+{f.get('additions', 0)}/-{f.get('deletions', 0)})\n"
         if patch and remaining > 200:
-            snippet = truncate_text(patch, min(2200, remaining))
+            snippet = truncate_text(patch, min(per_file, remaining))
             patches.append(f"{header}```diff\n{snippet}\n```")
             remaining -= len(snippet)
         else:

@@ -111,12 +111,12 @@ When pre-screening or reviewing a `task-fix` PR targeting frozen `v0.1` tasks, i
 
 ### C2. Frozen Baseline / Design Change → `HOLD_FOR_V02` (`design-todo`, NEVER merge to `main`)
 
-- **`frozen_gt_or_asset_or_semantics_change`:** Any PR that modifies frozen `v0.1` `environment/assets/`, `tests/gt*`, pass/fail tolerances, label shuffling/randomization, or solvability/design semantics. Hold for core-team triage: if approved, retarget `base` to `v0.2` (with `allow-frozen-gt-edit` label when frozen-file CI triggers); if declined, close cleanly.
+- **`frozen_gt_or_asset_or_semantics_change`:** Any PR that modifies frozen `v0.1` `environment/assets/`, `tests/gt*`, pass/fail tolerances, label shuffling/randomization, or solvability/design semantics. Hold for core-team triage: if approved, retarget `base` to `v0.2-candidates` (with `allow-frozen-gt-edit` label when frozen-file CI triggers); if declined, close cleanly.
 
 ### C3. Substantive High-Value Fix → `APPROVE_CANDIDATE`
 
 Eligible for human approval (requires green CI and minimal diff) when it does NOT trip C1 and addresses a genuine defect:
-- Restoring missing physical calibration, fixing verified GT/timestamp errors, or breaking blind-guessable answer permutations (routed via `v0.2`);
+- Restoring missing physical calibration, fixing verified GT/timestamp errors, or breaking blind-guessable answer permutations (routed via `v0.2-candidates`);
 - Aligning `instruction.md` and `tests/evaluate.py` on missing pass rules, `reward_rule` contradictions, prompt-promised singular/plural forms, or physically indistinguishable transcription spellings;
 - Fixing real runner/packaging blockers (e.g., hardcoded `/workspace` paths breaking `VLE_WORKSPACE_DIR` / `VLE_LOG_DIR`);
 - Well-batched, same-class multi-task `§4.3` robustness hardening (duplicate JSON keys, pre-threshold inclusive boundary precision).

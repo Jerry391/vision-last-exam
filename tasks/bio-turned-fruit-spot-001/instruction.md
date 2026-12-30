@@ -1,6 +1,6 @@
 Every question `q01` to `q32` has two photographs of the same single fruit, nut or mushroom: `/workspace/photos/qNN_before.png` and `/workspace/photos/qNN_after.png`.
 
-The object was fixed on the shaft of a motor that turns slowly about a vertical axis. The camera and the lamp never moved. Between the two photos the motor turned by somewhere between 75 and 95 degrees, a different amount in each question. On the side facing the camera, the surface moves from right to left in the picture. The background was removed and each photo is cropped to the object, so the two crops are not aligned with each other.
+The object was fixed on the shaft of a motor that turns slowly about a vertical axis. The camera and the lamp never moved. Between the two photos the motor turned by somewhere between 75 and 95 degrees, and the amount varies between questions. On the side facing the camera, the surface moves from right to left in the picture. The background was removed and each photo is cropped to the object, so the two crops are not aligned with each other.
 
 `/workspace/marks.json` gives for every question
 

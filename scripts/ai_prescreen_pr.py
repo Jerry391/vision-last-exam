@@ -465,19 +465,6 @@ def render_prescreen_comment(bundle: dict, verdict: dict) -> tuple[str, bool]:
     return "\n".join(lines).strip() + "\n", is_bounce
 
 
-def _has_saturated_accuracy_evidence(text: str) -> bool:
-    """Return True if text cites an explicit per-item accuracy >= 75% (fraction X/N or percentage)."""
-    for num_s, den_s in re.findall(r"\b(\d{1,4})\s*/\s*(\d{1,4})\b", text):
-        num, den = int(num_s), int(den_s)
-        if den >= 2 and num <= den and (num / den) >= 0.75:
-            return True
-    for pct_s in re.findall(r"\b(\d{2,3}(?:\.\d+)?)\s*%", text):
-        pct = float(pct_s)
-        if 75.0 <= pct <= 100.0:
-            return True
-    return False
-
-
 _NON_ACCURACY_FRAC_UNIT_RE = re.compile(
     r"^\s*(?:frames?|fps|px|pixels?|hz|khz|mhz|mm|cm|m|km|sec|secs|seconds?|ms|mb|mib|kb|gb|cohort|cohorts|year|years)\b",
     re.I,
@@ -499,6 +486,25 @@ def _is_year_pair_fraction(num: int, den: int, tail: str) -> bool:
         return True
     if 1900 <= num <= 2100 and den == num + 1 and _NON_ACCURACY_FRAC_UNIT_RE.match(tail):
         return True
+    return False
+
+
+def _has_saturated_accuracy_evidence(text: str) -> bool:
+    """Return True if text cites an explicit per-item accuracy >= 75% (fraction X/N or percentage).
+
+    Skips year pairs, unit fractions (e.g. 29/30 frames), and confidence levels (95% CI).
+    """
+    for m in re.finditer(r"\b(\d{1,4})\s*/\s*(\d{1,4})\b", text):
+        num, den = int(m.group(1)), int(m.group(2))
+        tail = text[m.end() :]
+        if _is_year_pair_fraction(num, den, tail) or _NON_ACCURACY_FRAC_UNIT_RE.match(tail):
+            continue
+        if den >= 2 and num <= den and (num / den) >= 0.75:
+            return True
+    for pct_s in re.findall(r"\b(\d{2,3}(?:\.\d+)?)\s*%(?!\s*(?:confidence|CI)\b)", text, re.I):
+        pct = float(pct_s)
+        if 75.0 <= pct <= 100.0:
+            return True
     return False
 
 

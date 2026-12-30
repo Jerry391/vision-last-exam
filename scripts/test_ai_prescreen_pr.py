@@ -975,6 +975,31 @@ class AiPrescreenTests(unittest.TestCase):
                 self.assertFalse(ok_human)
                 self.assertIn("requested reviewers", reason_human)
 
+    def test_saturated_wrapper_reject_needs_a_real_accuracy_figure(self):
+        def closes(issue: str) -> bool:
+            return ap.should_auto_close_reject({
+                "recommendation": "BOUNCE_FOR_FIX",
+                "provisional_tier": "Reject",
+                "confidence": "high",
+                "actionable_fixes": [{
+                    "code": "saturated_static_classification_wrapper",
+                    "location": "PR description",
+                    "issue": issue,
+                }],
+            })
+
+        for issue in (
+            "Independent photos sampled at 29/30 frames; per-item accuracy is not reported.",
+            "Independent photos from a 2025/2026 cohort; per-item accuracy is not reported.",
+            "Per-item accuracy is 8/20 with a 95% confidence interval.",
+            "Per-item accuracy is 8/20 (95% CI).",
+        ):
+            with self.subTest(issue=issue):
+                self.assertFalse(closes(issue))
+        for issue in ("Per-item accuracy is 28/36.", "Per-item accuracy is 9/12 (95% CI).", "Per-item accuracy is 80%."):
+            with self.subTest(issue=issue):
+                self.assertTrue(closes(issue))
+
 
 if __name__ == "__main__":
     unittest.main()
